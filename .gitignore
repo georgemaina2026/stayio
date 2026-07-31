@@ -10,3 +10,5 @@ modern.json
 *.log
 .env
 api/config/local.php
+.diag.txt
+tools/*.local.sh

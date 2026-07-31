@@ -1,0 +1,89 @@
+#!/bin/sh
+# ---------------------------------------------------------------------------
+# Creates the stayio database and imports schema + seed.
+#
+# Run from WSL:  sh tools/db-setup.sh
+#
+# Credentials come from the environment so they are never committed:
+#   STAYIO_ADMIN_USER / STAYIO_ADMIN_PASS  an account that may CREATE DATABASE
+#   STAYIO_DB_USER    / STAYIO_DB_PASS     the account the API will use
+# Defaults match the local development box.
+# ---------------------------------------------------------------------------
+set -e
+
+ADMIN_USER="${STAYIO_ADMIN_USER:-george}"
+ADMIN_PASS="${STAYIO_ADMIN_PASS:?set STAYIO_ADMIN_PASS before running}"
+DB_NAME="${STAYIO_DB_NAME:-stayio}"
+DB_USER="${STAYIO_DB_USER:-stayio}"
+# Must satisfy MySQL's validate_password policy (mixed case, digit, symbol,
+# 8+ chars) or CREATE USER fails with ERROR 1819.
+#
+# Deliberately avoids '#', which MySQL option files read as a comment marker —
+# a password containing one is silently truncated at that character — and '&',
+# which needs escaping in shells. '_' satisfies the symbol requirement without
+# being metacharacter anywhere it has to be written.
+DB_PASS="${STAYIO_DB_PASS:-Stayio_Dev_2026}"
+
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+
+# A defaults file keeps the password off the command line, where it would show
+# up in `ps` and trigger MySQL's insecure-password warning.
+CNF=$(mktemp)
+chmod 600 "$CNF"
+# Values are quoted so a password containing '#' is not truncated as a comment.
+printf '[client]\nuser="%s"\npassword="%s"\n' "$ADMIN_USER" "$ADMIN_PASS" > "$CNF"
+trap 'rm -f "$CNF"' EXIT INT TERM
+
+echo "==> Creating database '$DB_NAME' and user '$DB_USER'"
+mysql --defaults-extra-file="$CNF" <<SQL
+DROP DATABASE IF EXISTS \`$DB_NAME\`;
+CREATE DATABASE \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
+ALTER USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
+GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost';
+FLUSH PRIVILEGES;
+SQL
+
+echo "==> Importing 01_schema.sql"
+mysql --defaults-extra-file="$CNF" "$DB_NAME" < "$HERE/sql/01_schema.sql"
+
+echo "==> Importing 02_seed.sql"
+mysql --defaults-extra-file="$CNF" "$DB_NAME" < "$HERE/sql/02_seed.sql"
+
+echo "==> Verifying"
+mysql --defaults-extra-file="$CNF" "$DB_NAME" -N -e "
+SELECT CONCAT('base_tables = ', COUNT(*)) FROM information_schema.tables
+  WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE';
+SELECT CONCAT('views       = ', COUNT(*)) FROM information_schema.views
+  WHERE table_schema = DATABASE();
+SELECT CONCAT('procedures  = ', COUNT(*)) FROM information_schema.routines
+  WHERE routine_schema = DATABASE();
+SELECT CONCAT('triggers    = ', COUNT(*)) FROM information_schema.triggers
+  WHERE trigger_schema = DATABASE();
+"
+
+echo "==> Row counts"
+mysql --defaults-extra-file="$CNF" "$DB_NAME" -t -e "
+SELECT
+  (SELECT COUNT(*) FROM roles)                 AS roles,
+  (SELECT COUNT(*) FROM users)                 AS users,
+  (SELECT COUNT(*) FROM room_types)            AS rm_types,
+  (SELECT COUNT(*) FROM rooms)                 AS rooms,
+  (SELECT COUNT(*) FROM rate_plans)            AS rates,
+  (SELECT COUNT(*) FROM availability_controls) AS avail,
+  (SELECT COUNT(*) FROM menu_items)            AS menu,
+  (SELECT COUNT(*) FROM menu_item_stations)    AS routed,
+  (SELECT COUNT(*) FROM inventory_items)       AS inv,
+  (SELECT COUNT(*) FROM stock_levels)          AS stock,
+  (SELECT COUNT(*) FROM venues)                AS venues,
+  (SELECT COUNT(*) FROM laundry_items)         AS laundry;
+"
+
+echo "==> Confirming the API account can connect"
+CNF2=$(mktemp)
+chmod 600 "$CNF2"
+printf '[client]\nuser="%s"\npassword="%s"\n' "$DB_USER" "$DB_PASS" > "$CNF2"
+mysql --defaults-extra-file="$CNF2" "$DB_NAME" -N -e "SELECT CONCAT('api login OK, rooms visible = ', COUNT(*)) FROM rooms;"
+rm -f "$CNF2"
+
+echo "==> Done."

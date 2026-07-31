@@ -1,0 +1,118 @@
+<!DOCTYPE HTML>
+<html manifest="" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="theme-color" content="#1B3A5C">
+    <meta name="description" content="Stayio — Smart Hospitality. Seamless Stays.">
+    <title>Stayio — Hospitality Management</title>
+
+    <link rel="icon" href="resources/images/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="resources/images/stayio-mark-192.png">
+
+    <style type="text/css">
+        /*
+         * Splash shown between first paint and the Ext viewport rendering.
+         * app.js destroys #stayio-splash in launch(), so this is deliberately
+         * self-contained: no external stylesheet, no web font, nothing that
+         * could delay the very first frame.
+         */
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: #12283F;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        #stayio-splash {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(160deg, #1B3A5C 0%, #12283F 55%, #0D1D2E 100%);
+            z-index: 100000;
+        }
+
+        #stayio-splash .brand {
+            font-size: 44px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #FFFFFF;
+        }
+
+        /* The 'IO' is orange in the logotype. */
+        #stayio-splash .brand em {
+            font-style: normal;
+            color: #F5A03C;
+        }
+
+        #stayio-splash .tagline {
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.62);
+        }
+
+        #stayio-splash .bar {
+            position: relative;
+            width: 190px;
+            height: 3px;
+            margin-top: 34px;
+            overflow: hidden;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        #stayio-splash .bar span {
+            position: absolute;
+            top: 0;
+            left: -40%;
+            width: 40%;
+            height: 100%;
+            border-radius: 2px;
+            background: #F5A03C;
+            animation: stayio-sweep 1.15s ease-in-out infinite;
+        }
+
+        @keyframes stayio-sweep {
+            0%   { left: -40%; }
+            100% { left: 100%; }
+        }
+
+        /* Respect a reduced-motion preference: hold a static bar instead. */
+        @media (prefers-reduced-motion: reduce) {
+            #stayio-splash .bar span {
+                animation: none;
+                left: 0;
+                width: 100%;
+                opacity: 0.5;
+            }
+        }
+
+        #stayio-splash .foot {
+            position: absolute;
+            bottom: 26px;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            color: rgba(255, 255, 255, 0.34);
+        }
+    </style>
+</head>
+<body>
+
+<div id="stayio-splash">
+    <div class="brand">Stay<em>IO</em></div>
+    <div class="tagline">Smart Hospitality &middot; Seamless Stays</div>
+    <div class="bar"><span></span></div>
+    <div class="foot">Your Stay. Our Priority.</div>
+</div>
+
+<script id="microloader" data-app="stayio-hms-7f3c1e90" type="text/javascript" src="bootstrap.js"></script>
+
+</body>
+</html>

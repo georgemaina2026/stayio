@@ -1,0 +1,144 @@
+{
+    /**
+     * Stayio — Hospitality Management System
+     *
+     * Classic toolkit. The back-office modules (rooms, reservations, folio,
+     * inventory, night audit, events) are grid- and form-heavy, which is where
+     * Classic is strongest; the touch surfaces (POS, KDS, housekeeping) are
+     * built as dedicated full-screen viewports with large hit targets rather
+     * than as a second Modern build.
+     */
+    "name": "Stayio",
+    "namespace": "Stayio",
+    "version": "1.0.0.0",
+
+    "framework": "ext",
+    "toolkit": "classic",
+    "theme": "stayio-theme",
+
+    "requires": [
+        "font-awesome",
+        "charts",
+        "ux"
+    ],
+
+    "indexHtmlPath": "index.html",
+
+    "classpath": [
+        "${app.dir}/app"
+    ],
+
+    "overrides": [
+        "${app.dir}/overrides"
+    ],
+
+    "fashion": {
+        "missingParameters": "warning",
+        "inliner": {
+            "enable": false
+        }
+    },
+
+    "sass": {
+        "namespace": "Stayio",
+        "generated": {
+            "var": "sass/save.scss",
+            "src": "sass/save"
+        },
+        "etc": [
+            "sass/etc/all.scss"
+        ],
+        "var": [
+            "sass/var/all.scss",
+            "sass/var"
+        ],
+        "src": [
+            "sass/src"
+        ]
+    },
+
+    "js": [
+        {
+            "path": "${framework.dir}/build/ext-all-debug.js"
+        },
+        {
+            "path": "app.js",
+            "bundle": true
+        }
+    ],
+
+    "css": [
+        {
+            "path": "${build.out.css.path}",
+            "bundle": true,
+            "exclude": ["fashion"]
+        }
+    ],
+
+    "resources": [
+        {
+            "path": "resources",
+            "output": "shared"
+        }
+    ],
+
+    "loader": {
+        "cache": false,
+        "cacheParam": "_dc"
+    },
+
+    "production": {
+        "output": {
+            "appCache": {
+                "enable": false
+            }
+        },
+        "loader": {
+            "cache": "${build.timestamp}"
+        },
+        "cache": {
+            "enable": false
+        },
+        "compressor": {
+            "type": "yui"
+        }
+    },
+
+    "testing": {},
+
+    "development": {
+        "watch": {
+            "delay": 250
+        }
+    },
+
+    "bootstrap": {
+        "base": "${app.dir}",
+        "microloader": "bootstrap.js",
+        "css": "bootstrap.css"
+    },
+
+    "output": {
+        "base": "${workspace.build.dir}/${build.environment}/${app.name}",
+        "page": "index.html",
+        "manifest": "${build.id}.json",
+        "js": "${build.id}/app.js",
+        "appCache": {
+            "enable": false
+        }
+    },
+
+    "cache": {
+        "enable": false,
+        "deltas": true
+    },
+
+    "language": {
+        "js": {
+            "input": "ES8",
+            "output": "ES5"
+        }
+    },
+
+    "id": "stayio-hms-7f3c1e90"
+}
