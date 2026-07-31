@@ -11,6 +11,14 @@ final class Request
 {
     private array $routeParams = [];
 
+    /**
+     * The authenticated caller, attached by the Authenticator before the
+     * controller runs. Null on routes declared with auth => false.
+     *
+     * @var array<string, mixed>|null
+     */
+    private ?array $user = null;
+
     private function __construct(
         public readonly string $method,
         public readonly string $path,
@@ -90,6 +98,75 @@ final class Request
     public function route(string $key, mixed $default = null): mixed
     {
         return $this->routeParams[$key] ?? $default;
+    }
+
+    /**
+     * @internal Called by the Authenticator once the caller is identified.
+     * @param array<string, mixed> $user
+     */
+    public function withUser(array $user): self
+    {
+        $clone = clone $this;
+        $clone->user = $user;
+
+        return $clone;
+    }
+
+    /**
+     * The authenticated caller, or null on a public route.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function user(): ?array
+    {
+        return $this->user;
+    }
+
+    /**
+     * The caller's id. Throws rather than returning 0, because a NOT NULL
+     * `posted_by` silently becoming a bogus id is far worse than a 500 —
+     * it would corrupt the audit trail.
+     */
+    public function userId(): int
+    {
+        $id = $this->user['id'] ?? null;
+
+        if ($id === null) {
+            throw new \Stayio\Core\Exceptions\HttpException(
+                'No authenticated user on this request.',
+                401
+            );
+        }
+
+        return (int) $id;
+    }
+
+    /**
+     * Does the caller hold this permission?
+     *
+     * Matches '*' (superuser), an exact grant, or a 'module.*' wildcard.
+     * Mirrors Stayio.util.Session#can on the client.
+     */
+    public function can(?string $permission): bool
+    {
+        if ($permission === null || $permission === '') {
+            return true;
+        }
+
+        $granted = $this->user['permissions'] ?? [];
+
+        if (!is_array($granted)) {
+            return false;
+        }
+
+        if (in_array('*', $granted, true) || in_array($permission, $granted, true)) {
+            return true;
+        }
+
+        $dot = strpos($permission, '.');
+
+        return $dot !== false
+            && in_array(substr($permission, 0, $dot) . '.*', $granted, true);
     }
 
     /**

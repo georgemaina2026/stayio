@@ -11,14 +11,31 @@ use RuntimeException;
  */
 class HttpException extends RuntimeException
 {
-    public function __construct(string $message, private readonly int $status = 400)
-    {
+    /**
+     * @param array<string, mixed> $extra Merged into the JSON body by the
+     *        Handler. Used to carry machine-readable detail alongside the
+     *        message — notably `code: TOKEN_EXPIRED`, which tells the client
+     *        this 401 is worth a silent refresh rather than a trip to login.
+     */
+    public function __construct(
+        string $message,
+        private readonly int $status = 400,
+        private readonly array $extra = [],
+    ) {
         parent::__construct($message);
     }
 
     public function getStatus(): int
     {
         return $this->status;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getExtra(): array
+    {
+        return $this->extra;
     }
 
     public static function notFound(string $what): self

@@ -20,9 +20,15 @@ return [
      * router tries each namespace below in order until the class resolves.
      */
     'controller_namespaces' => [
+        'Stayio\\Http\\Controllers\\',
         'Stayio\\Http\\Controllers\\FB\\',
         'Stayio\\Http\\Controllers\\KDS\\',
-        'Stayio\\Http\\Controllers\\',
+        'Stayio\\Http\\Controllers\\Rooms\\',
+        'Stayio\\Http\\Controllers\\Reservations\\',
+        'Stayio\\Http\\Controllers\\Billing\\',
+        'Stayio\\Http\\Controllers\\Inventory\\',
+        'Stayio\\Http\\Controllers\\Housekeeping\\',
+        'Stayio\\Http\\Controllers\\Admin\\',
     ],
 
     /*

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Stayio\Core;
 
+use Stayio\Core\Exceptions\HttpException;
 use Stayio\Core\Exceptions\ValidationException;
 
 /**
@@ -103,13 +104,39 @@ abstract class Controller
     }
 
     /**
-     * Who is performing the action. Audit rows record a name, not a user id.
+     * Display name of whoever is performing the action, for audit rows.
      *
-     * TODO: replace with the session user once Http/Middleware/Authenticate is
-     * wired — the KDS terminals currently identify themselves by header.
+     * Previously read the `x-stayio-user` header, which any client could set to
+     * any value — so the KDS audit trail was self-reported and unverifiable.
+     * It now comes from the authenticated token.
      */
     protected function actor(Request $request): string
     {
-        return (string) $request->header('x-stayio-user', 'System');
+        $user = $request->user();
+
+        if ($user === null) {
+            return 'System';
+        }
+
+        return (string) ($user['name'] ?? $user['username'] ?? 'System');
+    }
+
+    /**
+     * The authenticated caller's id, for foreign keys such as posted_by.
+     */
+    protected function actorId(Request $request): int
+    {
+        return $request->userId();
+    }
+
+    /**
+     * Guard an action that a route-level permission cannot express — where the
+     * check depends on the record, not just the endpoint.
+     */
+    protected function authorise(Request $request, string $permission): void
+    {
+        if (!$request->can($permission)) {
+            throw new HttpException('You do not have permission to ' . $permission, 403);
+        }
     }
 }

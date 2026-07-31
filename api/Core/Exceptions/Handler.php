@@ -25,7 +25,7 @@ final class Handler
         }
 
         if ($e instanceof HttpException) {
-            return Response::error($e->getMessage(), $e->getStatus());
+            return Response::error($e->getMessage(), $e->getStatus(), $e->getExtra());
         }
 
         // Internal failures leak schema and paths — only surface them in debug.

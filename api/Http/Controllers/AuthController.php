@@ -1,82 +1,189 @@
 <?php
-// app/Http/Controllers/AuthController.php
 
-class AuthController {
-    
-    public function login(Request $request): void {
-        $username = $request->input('username');
-        $password = $request->input('password');
-        $device = $request->input('device', 'web'); // web, tablet, mobile
-        
-        $user = User::where('username', $username)->where('is_active', true)->first();
-        
-        if (!$user || !password_verify($password, $user->password_hash)) {
-            http_response_code(401);
-            echo json_encode(['error' => 'Invalid credentials']);
-            return;
-        }
-        
-        // Load role permissions
-        $permissions = json_decode($user->role->permissions ?? '[]', true);
-        
-        $jwtService = new JWTService();
-        $tokens = $jwtService->generateTokenPair($user->id, [
-            'permissions' => $permissions,
-            'department' => $user->department,
-            'outlet_id' => $user->outlet_id,
-            'device' => $device
-        ]);
-        
-        // Audit log
-        AuditLog::create([
-            'user_id' => $user->id,
-            'action' => 'LOGIN',
-            'entity_type' => 'user',
-            'entity_id' => $user->id,
-            'ip_address' => $_SERVER['REMOTE_ADDR'] ?? null
-        ]);
-        
-        echo json_encode([
-            'access_token' => $tokens['access_token'],
-            'refresh_token' => $tokens['refresh_token'],
-            'expires_in' => $tokens['expires_in'],
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->full_name,
-                'username' => $user->username,
-                'department' => $user->department,
-                'role' => $user->role->name,
-                'permissions' => $permissions
-            ]
-        ]);
+declare(strict_types=1);
+
+namespace Stayio\Http\Controllers;
+
+use Stayio\Core\Controller;
+use Stayio\Core\Exceptions\HttpException;
+use Stayio\Core\Request;
+use Stayio\Core\Response;
+use Stayio\Models\AuditLog;
+use Stayio\Models\User;
+use Stayio\Services\Auth\JWTService;
+
+/**
+ * Login, token refresh, logout and the current-user probe.
+ *
+ * A full rewrite. The previous version could not run at all: it had no
+ * namespace, called Eloquent (`User::where(...)->first()`) against a project
+ * with no ORM, echoed JSON instead of returning a Response — which the Router
+ * rejects — and read `$user->role->permissions` through a relationship that
+ * was never defined.
+ */
+final class AuthController extends Controller
+{
+    public function __construct(
+        private readonly JWTService $jwt = new JWTService(),
+    ) {
     }
-    
-    public function refresh(Request $request): void {
-        $refreshToken = $request->input('refresh_token');
-        $jwtService = new JWTService();
-        
-        try {
-            $tokens = $jwtService->refreshAccessToken($refreshToken);
-            echo json_encode($tokens);
-        } catch (\Exception $e) {
-            http_response_code(401);
-            echo json_encode(['error' => $e->getMessage()]);
+
+    /**
+     * POST /api/auth/login
+     */
+    public function login(Request $request): Response
+    {
+        $input = $this->validate($request, [
+            'username' => 'required|string',
+            'password' => 'required|string',
+            'device'   => 'string',
+        ]);
+
+        $user = User::findActiveByUsername($input['username']);
+
+        // Verify against a dummy hash when the user is absent so the response
+        // time does not reveal whether the username exists. Without this, an
+        // attacker can enumerate valid accounts by timing alone.
+        $hash = $user['password_hash'] ?? self::DUMMY_HASH;
+
+        if (!password_verify($input['password'], $hash) || $user === null) {
+            AuditLog::record(
+                $user['id'] ?? null,
+                'LOGIN_FAILED',
+                'user',
+                $user['id'] ?? null,
+                null,
+                ['username' => $input['username']]
+            );
+
+            // One message for both cases, for the same reason.
+            throw new HttpException('Invalid username or password.', 401);
         }
+
+        return $this->grant($user, $input['device'] ?? 'web', 'LOGIN');
     }
-    
-    public function logout(Request $request): void {
-        $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-        if (preg_match('/Bearer\s(\S+)/', $authHeader, $matches)) {
-            $jwtService = new JWTService();
-            try {
-                $decoded = $jwtService->decodeToken($matches[1]);
-                $jwtService->revokeToken($decoded->jti);
-            } catch (\Exception $e) {
-                // Token may already be invalid
+
+    /**
+     * POST /api/auth/pin
+     *
+     * Terminal login for POS and KDS stations, where typing a full password on
+     * a shared touchscreen is impractical. PINs are short, so this is only
+     * acceptable because the terminal is on the property network and the PIN
+     * identifies rather than truly authenticates.
+     */
+    public function pin(Request $request): Response
+    {
+        $input = $this->validate($request, [
+            'pin'    => 'required|string',
+            'device' => 'string',
+        ]);
+
+        // Every candidate is checked so the work done does not depend on which
+        // user matches, and no early return leaks position in the list.
+        $matched = null;
+
+        foreach (User::withPins() as $candidate) {
+            if (password_verify($input['pin'], (string) $candidate['pin_hash'])) {
+                $matched = $candidate;
             }
         }
-        
-        echo json_encode(['message' => 'Logged out successfully']);
+
+        if ($matched === null) {
+            throw new HttpException('PIN not recognised.', 401);
+        }
+
+        return $this->grant($matched, $input['device'] ?? 'terminal', 'LOGIN_PIN');
     }
+
+    /**
+     * POST /api/auth/refresh
+     *
+     * Public: the access token is by definition expired at this point, so the
+     * refresh token is the only credential presented.
+     */
+    public function refresh(Request $request): Response
+    {
+        $input = $this->validate($request, ['refresh_token' => 'required|string']);
+
+        $tokens = $this->jwt->rotate(
+            $input['refresh_token'],
+            // Permissions are re-read from the database on every refresh, so a
+            // role change takes effect within one access-token lifetime rather
+            // than persisting for the whole week the refresh token is valid.
+            static function (int $userId): array {
+                $user = User::findActiveById($userId);
+
+                if ($user === null) {
+                    throw new HttpException('Account is no longer active.', 401);
+                }
+
+                return User::tokenClaims($user);
+            }
+        );
+
+        return Response::item($tokens);
+    }
+
+    /**
+     * POST /api/auth/logout
+     */
+    public function logout(Request $request): Response
+    {
+        $refreshToken = $request->input('refresh_token');
+
+        if (is_string($refreshToken) && $refreshToken !== '') {
+            $this->jwt->revokeByToken($refreshToken);
+        } elseif ($request->user() !== null) {
+            // No token supplied: revoke every session for this user rather than
+            // leaving a usable refresh token behind after an explicit logout.
+            $this->jwt->revokeAllForUser($request->userId());
+        }
+
+        AuditLog::record($request->user()['id'] ?? null, 'LOGOUT', 'user', $request->user()['id'] ?? null);
+
+        return $this->ok('Signed out.');
+    }
+
+    /**
+     * GET /api/auth/me
+     *
+     * Lets a client holding a stored token confirm it is still good, and pick
+     * up a permission change, without a full sign-in.
+     */
+    public function me(Request $request): Response
+    {
+        $user = User::findActiveById($request->userId());
+
+        if ($user === null) {
+            throw new HttpException('Account is no longer active.', 401);
+        }
+
+        return Response::item(User::publicProfile($user));
+    }
+
+    // ------------------------------------------------------------------------
+
+    /**
+     * Issue tokens for a verified user and record the event.
+     *
+     * @param array<string, mixed> $user
+     */
+    private function grant(array $user, string $device, string $auditAction): Response
+    {
+        $userId = (int) $user['id'];
+
+        $tokens = $this->jwt->issueTokenPair($userId, User::tokenClaims($user), $device);
+
+        User::touchLastLogin($userId);
+        AuditLog::record($userId, $auditAction, 'user', $userId, null, ['device' => $device]);
+
+        return Response::item($tokens + ['user' => User::publicProfile($user)]);
+    }
+
+    /**
+     * A valid Argon2id hash of a value no password will match, used to keep the
+     * failure path's cost the same as the success path's.
+     */
+    private const DUMMY_HASH =
+        '$argon2id$v=19$m=65536,t=4,p=1$MWdUcElET0hPZ0hFQndmNA$9IisKCk+pSrJBtzUTSgv0qK8xe9o6JKQ55cAjVglvJI';
 }
-?>
