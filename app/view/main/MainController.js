@@ -84,7 +84,41 @@ Ext.define('Stayio.view.main.MainController', {
             me.renderUserLabel();
         }, Ext.emptyFn);
 
-        me.showModule(session.getLandingRoute());
+        me.showModule(me.resolveLandingRoute());
+    },
+
+    /**
+     * Where to land after signing in.
+     *
+     * Session picks by department, but that route's module may not be built yet.
+     * Falling back to the first module the user can open avoids greeting them
+     * with a "not built" panel when something usable is one click away.
+     */
+    resolveLandingRoute: function () {
+        var view = this.getView(),
+            session = Stayio.util.Session,
+            preferred = session.getLandingRoute(),
+            byRoute = {},
+            fallback = null;
+
+        Ext.each(view.modules, function (module) {
+            byRoute[module.route] = module;
+        });
+
+        if (byRoute[preferred] && byRoute[preferred].built !== false
+            && session.can(byRoute[preferred].permission)) {
+            return preferred;
+        }
+
+        Ext.each(view.modules, function (module) {
+            if (!fallback && module.built !== false && session.can(module.permission)) {
+                fallback = module.route;
+            }
+        });
+
+        // Nothing built that this user may open: show their intended module's
+        // placeholder rather than nothing at all.
+        return fallback || preferred;
     },
 
     onSignOut: function () {
@@ -224,62 +258,106 @@ Ext.define('Stayio.view.main.MainController', {
             return;
         }
 
+        // Unbuilt modules short-circuit. Handing an absent class to Ext.Loader
+        // would hang: a 404 produces no callback at all, because Ext.require's
+        // fourth argument is `excludes`, not an error handler.
+        if (module.built === false) {
+            me.showModulePlaceholder(host, module,
+                module.note || 'This module is not built yet.');
+            return;
+        }
+
+        // Already defined — for instance because a production build bundled it.
+        if (Ext.ClassManager.get(module.view)) {
+            me.instantiateModule(host, module);
+            return;
+        }
+
         host.mask('Loading ' + module.text + '…');
 
         // Ext.require rather than a static dependency, so opening Front Desk
         // does not also download the POS and kitchen modules.
-        //
-        // The fourth argument is the failure callback. Without it a module whose
-        // file is missing leaves the mask up forever with no explanation, which
-        // reads as a hung application rather than an absent feature.
-        Ext.require(
-            module.view,
-            function () {
-                var instance;
+        Ext.require(module.view, function () {
+            me.clearLoadGuard();
+            host.unmask();
+            me.instantiateModule(host, module);
+        });
 
-                host.unmask();
-
-                if (!Ext.ClassManager.get(module.view)) {
-                    me.showModulePlaceholder(host, module,
-                        'This module is not built yet.');
-                    return;
-                }
-
-                try {
-                    instance = host.add({
-                        xtype: 'container',
-                        layout: 'fit',
-                        items: [{ xclass: module.view }]
-                    });
-                } catch (e) {
-                    me.showModulePlaceholder(host, module,
-                        'This module failed to load: ' + (e.message || e));
-                    return;
-                }
-
-                me.loadedModules[route] = instance;
-                host.setActiveItem(instance);
-            },
-            me,
-            function () {
-                host.unmask();
-                me.showModulePlaceholder(host, module, 'This module is not built yet.');
+        // Safety net. Ext.Loader has no failure callback, so if the class has
+        // not appeared shortly the mask is cleared and the reason shown, rather
+        // than leaving a spinner over a dead panel.
+        me.loadGuard = Ext.defer(function () {
+            if (Ext.ClassManager.get(module.view)) {
+                return;
             }
-        );
+
+            host.unmask();
+            me.showModulePlaceholder(host, module,
+                'This module could not be loaded. Its view class '
+                + module.view + ' was not found.');
+        }, 8000);
     },
 
+    clearLoadGuard: function () {
+        if (this.loadGuard) {
+            Ext.undefer(this.loadGuard);
+            this.loadGuard = null;
+        }
+    },
+
+    /**
+     * Create a module's view and show it.
+     */
+    instantiateModule: function (host, module) {
+        var instance;
+
+        try {
+            instance = host.add({
+                xtype: 'container',
+                layout: 'fit',
+                items: [{ xclass: module.view }]
+            });
+        } catch (e) {
+            this.showModulePlaceholder(host, module,
+                'This module failed to load: ' + (e.message || e));
+            return;
+        }
+
+        this.loadedModules[module.route] = instance;
+        host.setActiveItem(instance);
+    },
+
+    /**
+     * Stand-in panel for a module that is not available.
+     *
+     * Says plainly that the feature is absent rather than showing an empty
+     * frame, which would look like a module that loaded and found no data.
+     */
     showModulePlaceholder: function (host, module, message) {
         var placeholder = host.add({
             xtype: 'container',
-            padding: 30,
+            layout: { type: 'vbox', align: 'center', pack: 'center' },
             items: [{
-                xtype: 'component',
-                cls: 'stayio-section-title',
-                html: Ext.String.htmlEncode(module.text)
-            }, {
-                xtype: 'component',
-                cls: 'stayio-muted',
-                html: Ext.String.htmlEncode(message)
+                xtype: 'container',
+                width: 440,
+                cls: 'stayio-placeholder',
+                items: [{
+                    xtype: 'component',
+                    html: '<div class="stayio-placeholder-icon">'
+                        + '<span class="x-fa fa-screwdriver-wrench"></span></div>'
+                }, {
+                    xtype: 'component',
+                    cls: 'stayio-placeholder-title',
+                    html: Ext.String.htmlEncode(module.text)
+                }, {
+                    xtype: 'component',
+                    cls: 'stayio-placeholder-body',
+                    html: Ext.String.htmlEncode(message)
+                }, {
+                    xtype: 'component',
+                    cls: 'stayio-placeholder-foot',
+                    html: 'Front Desk and Rooms are the modules that work today.'
+                }]
             }]
         });
 

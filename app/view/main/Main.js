@@ -91,18 +91,60 @@ Ext.define('Stayio.view.main.Main', {
     }],
 
     /**
-     * Modules the shell can show. `permission` decides whether the button is
-     * rendered at all; `view` is required lazily on first navigation so the
-     * initial page load does not pull in every module.
+     * Modules the shell can show.
+     *
+     * `permission` decides whether the button appears at all. `view` is required
+     * lazily on first navigation, so opening Front Desk does not also download
+     * the POS and kitchen modules.
+     *
+     * `built` records whether the view class actually exists yet. It has to be
+     * declared rather than detected: Ext.Loader gives no usable failure signal
+     * for a class whose file 404s — Ext.require's fourth argument is `excludes`,
+     * not an error handler — so without this flag an unbuilt module leaves the
+     * loading mask up indefinitely and reads as a hung application.
+     *
+     * Set built: true in the same commit that adds the view.
      */
     modules: [
-        { route: 'frontdesk',    text: 'Front Desk', permission: 'reservation.view',  view: 'Stayio.view.frontdesk.FrontDeskPanel' },
-        { route: 'rooms',        text: 'Rooms',      permission: 'room.view',         view: 'Stayio.view.rooms.RoomGrid' },
-        { route: 'pos',          text: 'POS',        permission: 'pos.order',         view: 'Stayio.view.pos.POSViewport' },
-        { route: 'kds',          text: 'Kitchen',    permission: 'kds.view',          view: 'Stayio.view.kds.KDSViewport' },
-        { route: 'housekeeping', text: 'Housekeeping', permission: 'housekeeping.view', view: 'Stayio.view.housekeeping.TaskBoard' },
-        { route: 'inventory',    text: 'Inventory',  permission: 'inventory.view',    view: 'Stayio.view.inventory.StockGrid' },
-        { route: 'nightaudit',   text: 'Night Audit', permission: 'audit.view',       view: 'Stayio.view.nightaudit.NightAuditPanel' },
-        { route: 'admin',        text: 'Admin',      permission: 'user.manage',       view: 'Stayio.view.admin.UserManager' }
+        {
+            route: 'frontdesk', text: 'Front Desk', permission: 'reservation.view',
+            view: 'Stayio.view.frontdesk.FrontDeskPanel', built: false,
+            note: 'Arrivals, departures and the in-house list need the reservations '
+                + 'API, which is the next thing being built.'
+        },
+        {
+            route: 'rooms', text: 'Rooms', permission: 'room.view',
+            view: 'Stayio.view.rooms.RoomGrid', built: true
+        },
+        {
+            route: 'pos', text: 'POS', permission: 'pos.order',
+            view: 'Stayio.view.pos.POSViewport', built: false,
+            note: 'Point of sale is not wired up yet.'
+        },
+        {
+            route: 'kds', text: 'Kitchen', permission: 'kds.view',
+            view: 'Stayio.view.kds.KDSViewport', built: false,
+            note: 'The kitchen display API is complete, but its screen is not connected yet.'
+        },
+        {
+            route: 'housekeeping', text: 'Housekeeping', permission: 'housekeeping.view',
+            view: 'Stayio.view.housekeeping.TaskBoard', built: false,
+            note: 'Housekeeping task board is not built yet.'
+        },
+        {
+            route: 'inventory', text: 'Inventory', permission: 'inventory.view',
+            view: 'Stayio.view.inventory.StockGrid', built: false,
+            note: 'Stock control is not built yet.'
+        },
+        {
+            route: 'nightaudit', text: 'Night Audit', permission: 'audit.view',
+            view: 'Stayio.view.nightaudit.NightAuditPanel', built: false,
+            note: 'The night audit procedures exist in the database, but the screen that runs them is not built yet.'
+        },
+        {
+            route: 'admin', text: 'Admin', permission: 'user.manage',
+            view: 'Stayio.view.admin.UserManager', built: false,
+            note: 'User and role administration is not built yet.'
+        }
     ]
 });

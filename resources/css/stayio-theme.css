@@ -247,6 +247,45 @@
     font-weight: 700;
 }
 
+/* --- Unavailable module placeholder ------------------------------------- */
+
+.stayio-placeholder {
+    background: #FFFFFF;
+    border: 1px solid var(--stayio-border);
+    border-top: 3px solid var(--stayio-orange);
+    border-radius: 8px;
+    padding: 30px 34px 26px;
+    text-align: center;
+    box-shadow: 0 6px 22px rgba(27, 58, 92, .08);
+}
+
+.stayio-placeholder-icon {
+    font-size: 30px;
+    color: var(--stayio-orange);
+    margin-bottom: 14px;
+}
+
+.stayio-placeholder-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--stayio-navy);
+    margin-bottom: 8px;
+}
+
+.stayio-placeholder-body {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--stayio-text);
+}
+
+.stayio-placeholder-foot {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--stayio-border);
+    font-size: 11px;
+    color: var(--stayio-muted);
+}
+
 /* --- Section headings --------------------------------------------------- */
 
 .stayio-section-title {
