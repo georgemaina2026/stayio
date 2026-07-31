@@ -1,0 +1,8 @@
+﻿Category,Requirement
+**Architecture**,Microservices or modular monolith with API-first design; supports on-premise and cloud deployment.
+**Database**,Relational (PostgreSQL/MySQL) for transactional data; Redis for caching availability and session state.
+**Scalability**,Horizontal scaling for booking peaks; support for multi-property (chain) deployment.
+**Security**,"PCI-DSS compliance for card data, GDPR/privacy law compliance, role-based access control (RBAC), end-to-end encryption."
+**Availability**,99.9% uptime SLA; automated backups; disaster recovery with <1 hour RTO.
+**Reporting**,"Real-time dashboards (occupancy, ADR, RevPAR, F\&B revenue); standard hospitality reports (STR, daily revenue)."
+**Mobile**,"Native or PWA apps for housekeeping, maintenance, and management approvals."

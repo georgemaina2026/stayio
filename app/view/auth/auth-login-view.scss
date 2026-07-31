@@ -1,0 +1,29 @@
+.auth-login-view {
+    background: linear-gradient(135deg, #1a237e 0%, #0d47a1 100%);
+    
+    .login-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        
+        .login-logo {
+            font-size: 32px;
+            font-weight: 800;
+            text-align: center;
+            color: #1565c0;
+        }
+        
+        .x-field {
+            margin-bottom: 16px;
+        }
+        
+        .login-error {
+            color: #c62828;
+            background: #ffebee;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+        }
+    }
+}

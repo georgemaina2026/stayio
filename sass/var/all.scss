@@ -1,0 +1,28 @@
+// sass/var/all.scss
+$pos-button-height: 56px;
+$pos-button-font-size: 18px;
+$pos-tile-size: 140px;
+$pos-list-item-height: 60px;
+
+// Prevent text selection (annoying on touch)
+.pos-viewport {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+}
+
+// Large touch targets (44px minimum per Apple HIG)
+.x-button {
+    min-height: 44px;
+    min-width: 44px;
+}
+
+// High contrast for fast scanning
+.pos-menu-tile-wrap {
+    .menu-price { color: #1b5e20; }
+    .sold-out { 
+        background: #c62828; 
+        color: white;
+        font-weight: bold;
+    }
+}

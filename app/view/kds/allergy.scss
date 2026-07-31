@@ -1,0 +1,87 @@
+.kds-ticket-card {
+    &.allergy-ticket {
+        border: 3px solid #d32f2f !important;
+        animation: allergy-pulse 0.8s infinite;
+        
+        .allergy-banner {
+            background: #d32f2f;
+            color: #fff;
+            padding: 8px;
+            margin: -16px -16px 12px -16px;
+            border-radius: 9px 9px 0 0;
+            font-weight: 700;
+            font-size: 16px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .item-note {
+            color: #ffcdd2 !important;
+            font-weight: 700;
+            font-size: 16px;
+            background: rgba(211,47,47,0.3);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+    }
+}
+
+.allergy-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(211,47,47,0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    
+    .allergy-icon {
+        font-size: 120px;
+        animation: shake 0.5s infinite;
+    }
+    
+    .allergy-title {
+        font-size: 64px;
+        font-weight: 900;
+        color: #fff;
+        margin: 20px 0;
+        text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    
+    .allergy-details {
+        background: rgba(0,0,0,0.4);
+        padding: 30px;
+        border-radius: 16px;
+        margin: 20px 0;
+        max-width: 600px;
+        text-align: center;
+        
+        .alert-table {
+            font-size: 36px;
+            font-weight: 700;
+            color: #ffca28;
+            margin-bottom: 20px;
+        }
+        
+        .alert-item {
+            font-size: 22px;
+            color: #fff;
+            margin: 12px 0;
+            padding: 12px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+        }
+    }
+}
+
+@keyframes allergy-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(211,47,47,0.7); }
+    50% { box-shadow: 0 0 30px 10px rgba(211,47,47,0.3); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+}

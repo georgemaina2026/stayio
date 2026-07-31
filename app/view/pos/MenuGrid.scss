@@ -1,0 +1,52 @@
+.pos-menu-tile-wrap {
+    width: 140px;
+    height: 160px;
+    margin: 8px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.1s;
+    
+    &:active {
+        transform: scale(0.95);
+        background: #f0f8ff;
+    }
+    
+    .pos-menu-tile {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        
+        .menu-img {
+            height: 90px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .menu-info {
+            padding: 8px;
+            flex: 1;
+            
+            .menu-name {
+                font-size: 14px;
+                font-weight: 600;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            
+            .menu-price {
+                font-size: 16px;
+                color: #2e7d32;
+                font-weight: bold;
+                margin-top: 4px;
+            }
+        }
+    }
+    
+    &.x-item-disabled {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+}

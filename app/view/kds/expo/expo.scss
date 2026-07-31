@@ -1,0 +1,155 @@
+.kds-expo-viewport {
+    background: #121212;
+    
+    .expo-header {
+        background: #0a0a0a;
+        border-bottom: 2px solid #333;
+        
+        .expo-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 3px;
+        }
+        
+        .x-segmentedbutton {
+            .x-button {
+                background: #333;
+                color: #aaa;
+                border-color: #444;
+                
+                &.x-pressed {
+                    background: #fff;
+                    color: #000;
+                }
+            }
+        }
+    }
+    
+    .expo-ticket-wrap {
+        width: 380px;
+        display: inline-block;
+        vertical-align: top;
+        margin: 10px;
+    }
+    
+    .expo-ticket {
+        background: #1e1e1e;
+        border-radius: 12px;
+        padding: 16px;
+        border-top: 4px solid #555;
+        transition: all 0.2s;
+        
+        &.complete {
+            border-top-color: #66bb6a;
+            box-shadow: 0 0 20px rgba(102, 187, 106, 0.2);
+        }
+        
+        .expo-ticket-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            
+            .expo-ticket-num {
+                font-size: 20px;
+                font-weight: 700;
+            }
+            
+            .expo-timer {
+                font-size: 24px;
+                font-family: monospace;
+                font-weight: 700;
+                
+                &.critical { color: #ef5350; animation: flash-red 1s infinite; }
+                &.warning { color: #ffca28; }
+                &.normal { color: #66bb6a; }
+            }
+        }
+        
+        .station-progress {
+            height: 24px;
+            background: #333;
+            border-radius: 12px;
+            margin: 12px 0;
+            position: relative;
+            overflow: hidden;
+            
+            .progress-bar {
+                height: 100%;
+                background: linear-gradient(90deg, #ffca28, #66bb6a);
+                border-radius: 12px;
+                transition: width 0.5s;
+            }
+            
+            .progress-text {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                font-size: 12px;
+                font-weight: 700;
+                color: #fff;
+            }
+        }
+        
+        .expo-items {
+            .expo-item {
+                padding: 8px;
+                margin: 4px 0;
+                border-radius: 6px;
+                background: #2a2a2a;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                
+                .item-station-dot {
+                    width: 10px;
+                    height: 10px;
+                    border-radius: 50%;
+                }
+                
+                .item-qty {
+                    font-weight: 700;
+                    color: #ffca28;
+                    min-width: 30px;
+                }
+                
+                .item-name {
+                    flex: 1;
+                    font-size: 15px;
+                }
+                
+                .item-station {
+                    font-size: 11px;
+                    color: #888;
+                    text-transform: uppercase;
+                }
+                
+                &.status-READY {
+                    opacity: 0.5;
+                    text-decoration: line-through;
+                }
+            }
+        }
+        
+        .btn-serve {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            background: #2e7d32;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            
+            &:hover { background: #388e3c; }
+        }
+    }
+}
+
+@keyframes flash-red {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}

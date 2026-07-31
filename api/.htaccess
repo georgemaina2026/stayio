@@ -1,0 +1,22 @@
+# Route every /api/* request through the front controller.
+#
+# stream.php is exempt: it is a long-lived SSE connection and must not be
+# wrapped by the router's single-response lifecycle.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^Stream/kds\.php$ - [L]
+
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Nothing under these directories is directly reachable.
+<FilesMatch "\.(php)$">
+    <If "%{REQUEST_URI} =~ m#/api/(Core|Http|Models|Services|Support|config)/#">
+        Require all denied
+    </If>
+</FilesMatch>

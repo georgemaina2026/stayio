@@ -1,0 +1,70 @@
+<?php
+/**
+ * Autoloading, configuration and error handling.
+ *
+ * No Composer: a PSR-4 autoloader mapping the `Stayio\` namespace onto this
+ * directory is all the project needs, and it keeps deployment to a file copy.
+ */
+
+declare(strict_types=1);
+
+define('API_ROOT', __DIR__);
+
+spl_autoload_register(static function (string $class): void {
+    $prefix = 'Stayio\\';
+
+    if (!str_starts_with($class, $prefix)) {
+        return;
+    }
+
+    $relative = substr($class, strlen($prefix));
+    $path     = API_ROOT . '/' . str_replace('\\', '/', $relative) . '.php';
+
+    if (is_file($path)) {
+        require $path;
+    }
+});
+
+/**
+ * Read a config value with dot notation: config('database.host').
+ */
+function config(string $key, mixed $default = null): mixed
+{
+    static $loaded = [];
+
+    [$file, $path] = array_pad(explode('.', $key, 2), 2, null);
+
+    if (!isset($loaded[$file])) {
+        $configFile = API_ROOT . '/config/' . $file . '.php';
+        $loaded[$file] = is_file($configFile) ? require $configFile : [];
+    }
+
+    if ($path === null) {
+        return $loaded[$file];
+    }
+
+    $value = $loaded[$file];
+
+    foreach (explode('.', $path) as $segment) {
+        if (!is_array($value) || !array_key_exists($segment, $value)) {
+            return $default;
+        }
+        $value = $value[$segment];
+    }
+
+    return $value;
+}
+
+// Errors are never printed: a stray warning ahead of the JSON body corrupts
+// the response. They are raised as exceptions and rendered by the Handler.
+ini_set('display_errors', '0');
+error_reporting(E_ALL);
+
+set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+    if (!(error_reporting() & $severity)) {
+        return false;
+    }
+    throw new ErrorException($message, 0, $severity, $file, $line);
+});
+
+date_default_timezone_set(config('app.timezone', 'Africa/Nairobi'));

@@ -1,0 +1,12 @@
+node_modules/
+build/
+ext/
+.sencha/app/*.tmp
+bootstrap.js
+bootstrap.json
+bootstrap.css
+classic.json
+modern.json
+*.log
+.env
+api/config/local.php

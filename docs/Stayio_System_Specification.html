@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stayio — Hospitality Management System Specification</title>
+<style>
+:root{--primary:#1565c0;--secondary:#424242;--accent:#ff6f00;--bg:#fafafa;--card:#fff;--border:#e0e0e0;--code:#263238;--codebg:#f5f5f5;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Roboto,sans-serif;background:var(--bg);color:#333;line-height:1.7;font-size:15px}
+.container{max-width:1100px;margin:0 auto;padding:20px}
+header{background:linear-gradient(135deg,#1a237e 0%,#0d47a1 100%);color:#fff;padding:60px 20px;text-align:center;margin-bottom:30px;border-radius:0 0 20px 20px}
+header h1{font-size:42px;font-weight:800;letter-spacing:2px;margin-bottom:10px}
+header p{font-size:18px;opacity:.9}
+.toc{background:var(--card);padding:25px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:30px;position:sticky;top:10px;z-index:100}
+.toc h2{font-size:20px;margin-bottom:15px;color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:8px}
+.toc ul{column-count:2;column-gap:40px;list-style:none}
+.toc li{margin-bottom:6px}
+.toc a{color:var(--primary);text-decoration:none;font-weight:500}
+.toc a:hover{text-decoration:underline}
+h2{font-size:26px;color:var(--primary);margin:40px 0 20px;padding-bottom:10px;border-bottom:3px solid var(--primary)}
+h3{font-size:20px;color:var(--secondary);margin:30px 0 15px}
+h4{font-size:17px;color:#555;margin:20px 0 10px}
+.card{background:var(--card);padding:25px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:20px}
+table{width:100%;border-collapse:collapse;margin:15px 0;font-size:14px}
+th{background:var(--primary);color:#fff;padding:12px;text-align:left;font-weight:600}
+td{padding:10px 12px;border-bottom:1px solid var(--border)}
+tr:hover{background:#f8f9fa}
+code{background:var(--codebg);padding:2px 6px;border-radius:4px;font-family:'Consolas',monospace;font-size:13px;color:var(--code)}
+pre{background:var(--codebg);padding:20px;border-radius:8px;overflow-x:auto;margin:15px 0;border-left:4px solid var(--primary)}
+pre code{background:none;padding:0;font-size:13px;line-height:1.6}
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;text-transform:uppercase;margin-right:8px}
+.badge-blue{background:#e3f2fd;color:#1565c0}
+.badge-green{background:#e8f5e9;color:#2e7d32}
+.badge-orange{background:#fff3e0;color:#ef6c00}
+.badge-red{background:#ffebee;color:#c62828}
+.badge-purple{background:#f3e5f5;color:#7b1fa2}
+.alert{padding:15px 20px;border-radius:8px;margin:15px 0;border-left:4px solid}
+.alert-info{background:#e3f2fd;border-color:#1565c0}
+.alert-warning{background:#fff3e0;border-color:#ff6f00}
+.alert-danger{background:#ffebee;border-color:#c62828}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+@media(max-width:768px){.grid-2,.grid-3{grid-template-columns:1fr}.toc ul{column-count:1}}
+.footer{text-align:center;padding:40px;color:#888;font-size:14px;margin-top:40px;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🏨 STAYIO</h1>
+<p>Hospitality Management System — Complete Technical Specification<br>
+<small>ExtJS 7.x + PHP 8.2 + MySQL 8.0 | Generated 2026-07-26</small></p>
+</header>
+
+<div class="container">
+
+<div class="toc card">
+<h2>📑 Table of Contents</h2>
+<ul>
+<li><a href="#overview">1. System Overview</a></li>
+<li><a href="#architecture">2. Architecture</a></li>
+<li><a href="#database">3. Database Schema</a></li>
+<li><a href="#auth">4. Authentication & Security</a></li>
+<li><a href="#rooms">5. Room Management</a></li>
+<li><a href="#reservations">6. Reservations & Booking</a></li>
+<li><a href="#folio">7. Folio & Billing</a></li>
+<li><a href="#fb">8. F&B / POS</a></li>
+<li><a href="#kds">9. Kitchen Display System</a></li>
+<li><a href="#events">10. Conference & Banqueting</a></li>
+<li><a href="#inventory">11. Inventory & Procurement</a></li>
+<li><a href="#laundry">12. Laundry</a></li>
+<li><a href="#hk">13. Housekeeping</a></li>
+<li><a href="#nightaudit">14. Night Audit</a></li>
+<li><a href="#ota">15. OTA Integration</a></li>
+<li><a href="#itims">16. ITIMS Integration</a></li>
+<li><a href="#queue">17. Background Job Queue</a></li>
+<li><a href="#extjs">18. ExtJS Frontend</a></li>
+<li><a href="#deploy">19. Deployment</a></li>
+<li><a href="#checklist">20. Go-Live Checklist</a></li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="overview">1. System Overview</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<p><strong>Stayio</strong> is a full-stack hospitality management system designed for hotels, resorts, and conference properties. It covers the entire guest lifecycle from booking to checkout, with integrated F&B, events, inventory, and government reporting.</p>
+
+<div class="grid-3" style="margin-top:20px">
+<div>
+<h4>🏢 Property</h4>
+<p>Multi-building, multi-floor room inventory with dynamic rate plans, availability controls, and housekeeping workflow.</p>
+</div>
+<div>
+<h4>🍽️ F&B</h4>
+<p>Touch-optimized POS for restaurants, room service, and bars with real-time KDS integration.</p>
+</div>
+<div>
+<h4>🎉 Events</h4>
+<p>Venue booking, BEO generation, deposit scheduling, and conflict detection for conferences and banquets.</p>
+</div>
+</div>
+</div>
+
+<div class="grid-2">
+<div class="card">
+<h4>Tech Stack</h4>
+<table>
+<tr><th>Layer</th><th>Technology</th></tr>
+<tr><td>Frontend</td><td>Sencha ExtJS 7.x Modern Toolkit</td></tr>
+<tr><td>Backend API</td><td>PHP 8.2 FPM + PDO</td></tr>
+<tr><td>Database</td><td>MySQL 8.0 (InnoDB)</td></tr>
+<tr><td>Cache / Sessions</td><td>Redis 7.x</td></tr>
+<tr><td>Queue Workers</td><td>Systemd + PHP CLI</td></tr>
+<tr><td>Web Server</td><td>Nginx 1.24+ (HTTP/2, SSL)</td></tr>
+</table>
+</div>
+<div class="card">
+<h4>Supported Operations</h4>
+<table>
+<tr><th>Module</th><th>Capability</th></tr>
+<tr><td>Rooms</td><td>Multiple types, sizes, virtual rooms, day-use</td></tr>
+<tr><td>Booking</td><td>Direct, OTA, walk-in, group blocks</td></tr>
+<tr><td>Billing</td><td>Multi-currency, split folios, night audit</td></tr>
+<tr><td>Restaurant</td><td>Multi-outlet POS, KDS, room charge</td></tr>
+<tr><td>Conference</td><td>Venue layouts, BEOs, deposit tracking</td></tr>
+<tr><td>Inventory</td><td>Multi-location, FIFO, recipe costing</td></tr>
+</table>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="architecture">2. System Architecture</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│  CLIENT LAYER                                               │
+│  ├── ExtJS Modern (Sencha Cmd production build)             │
+│  │   ├── Web Desktop (Front Desk, Admin, Reports)           │
+│  │   ├── Tablet POS (Touch-optimized F&B ordering)          │
+│  │   ├── Wall KDS (Kitchen Display, SSE real-time)          │
+│  │   └── Mobile HK (Housekeeping PWA with offline queue)    │
+│  └── Hardware: Receipt Printer, Barcode Scanner, Bump Bar   │
+└────────────────────────┬────────────────────────────────────┘
+                         ▼ HTTPS / WSS
+┌─────────────────────────────────────────────────────────────┐
+│  NGINX REVERSE PROXY                                        │
+│  ├── Rate Limiting (API 10r/s, Login 5r/m)                 │
+│  ├── Static Assets (1yr cache)                              │
+│  ├── API Routes → PHP-FPM (unix socket)                    │
+│  └── SSE /api/kds/stream (buffering disabled)              │
+└────────────────────────┬────────────────────────────────────┘
+                         ▼
+┌─────────────────────────────────────────────────────────────┐
+│  PHP-FPM APPLICATION                                        │
+│  ├── JWT Auth Middleware (Bearer tokens, RBAC)             │
+│  ├── Controllers (RESTful JSON API)                        │
+│  ├── Services (Business Logic, External Integrations)      │
+│  └── JobDispatcher → MySQL Queue (async processing)        │
+└────────────────────────┬────────────────────────────────────┘
+                         ▼
+┌─────────────────────────────────────────────────────────────┐
+│  DATA & QUEUE LAYER                                         │
+│  ├── MySQL 8.0 (35+ tables, stored procedures, triggers)   │
+│  ├── Redis (sessions, cache, rate limit counters)          │
+│  └── systemd Workers (OTA, ITIMS, KDS Print, Reports)      │
+└─────────────────────────────────────────────────────────────┘</code></pre>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="database">3. Database Schema</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>3.1 Core Tables</h3>
+<table>
+<tr><th>Table</th><th>Purpose</th><th>Key Fields</th></tr>
+<tr><td><code>users</code></td><td>System accounts</td><td>username, password_hash, role_id, department</td></tr>
+<tr><td><code>roles</code></td><td>Permission groups</td><td>name, permissions JSON</td></tr>
+<tr><td><code>audit_logs</code></td><td>Immutable audit trail</td><td>action, entity_type, old_values, new_values</td></tr>
+<tr><td><code>refresh_tokens</code></td><td>JWT refresh token rotation</td><td>token_jti, token_hash, revoked</td></tr>
+</table>
+
+<h3>3.2 Property & Rooms</h3>
+<table>
+<tr><th>Table</th><th>Purpose</th><th>Key Fields</th></tr>
+<tr><td><code>buildings</code></td><td>Physical structures</td><td>name, code</td></tr>
+<tr><td><code>floors</code></td><td>Floor plans</td><td>building_id, floor_number, floor_plan_svg</td></tr>
+<tr><td><code>room_types</code></td><td>Room categories</td><td>code, base_capacity, max_capacity, base_rate</td></tr>
+<tr><td><code>rooms</code></td><td>Physical inventory</td><td>room_number, status, housekeeping_status, adjoining_room_id</td></tr>
+<tr><td><code>rate_plans</code></td><td>Dynamic pricing</td><td>room_type_id, derivation_type, min_stay, max_stay</td></tr>
+<tr><td><code>availability_controls</code></td><td>Daily inventory</td><td>room_type_id, control_date, total_rooms, sold_rooms, stop_sell</td></tr>
+</table>
+
+<h3>3.3 Reservations & Guests</h3>
+<table>
+<tr><th>Table</th><th>Purpose</th><th>Key Fields</th></tr>
+<tr><td><code>guests</code></td><td>Guest profiles</td><td>name, email, nationality, vip_level, preferences JSON</td></tr>
+<tr><td><code>reservations</code></td><td>Bookings</td><td>reservation_code, status, check_in, check_out, ota_reference</td></tr>
+<tr><td><code>reservation_rooms</code></td><td>Room assignments</td><td>reservation_id, room_id, room_rate</td></tr>
+</table>
+
+<h3>3.4 Folio & Billing</h3>
+<table>
+<tr><th>Table</th><th>Purpose</th><th>Key Fields</th></tr>
+<tr><td><code>folios</code></td><td>Guest accounts</td><td>reservation_id, folio_type, balance</td></tr>
+<tr><td><code>folio_transactions</code></td><td>Line items</td><td>folio_id, department_code, debit, credit</td></tr>
+<tr><td><code>payments</code></td><td>Payment records</td><td>folio_id, method, amount, status</td></tr>
+</table>
+
+<h3>3.5 F&B & KDS</h3>
+<table>
+<tr><th>Table</th><th>Purpose</th><th>Key Fields</th></tr>
+<tr><td><code>fb_outlets</code></td><td>Restaurant/bar outlets</td><td>name, outlet_type, opening_time</td></tr>
+<tr><td><code>menu_items</code></td><td>Menu catalog</td><td>name, price, cost_price, recipe_id, station_id</td></tr>
+<tr><td><code>fb_orders</code></td><td>Orders</td><td>outlet_id, order_type, room_id, status</td></tr>
+<tr><td><code>fb_order_items</code></td><td>Order lines</td><td>order_id, menu_item_id, quantity, status</td></tr>
+<tr><td><code>kds_stations</code></td><td>Kitchen stations</td><td>name, code, printer_ip, target_minutes</td></tr>
+<tr><td><code>kds_tickets</code></td><td>Kitchen tickets</td><td>fb_order_id, station_id, priority, status</td></tr>
+<tr><td><code>kds_ticket_items</code></td><td>Ticket lines</td><td>kds_ticket_id, menu_item_name, course, status</td></tr>
+<tr><td><code>kds_print_queue</code></td><td>Printer buffer</td><td>print_data BLOB, status, retry_count</td></tr>
+</table>
+
+<h3>3.6 Events & Conferences</h3>
+<table>
+<tr><th>Table</th><th>Purpose</th><th>Key Fields</th></tr>
+<tr><td><code>venues</code></td><td>Event spaces</td><td>venue_type, capacity_theater, capacity_banquet</td></tr>
+<tr><td><code>venue_layouts</code></td><td>Seating configs</td><td>layout_name, capacity, setup_time_minutes</td></tr>
+<tr><td><code>events</code></td><td>Event bookings</td><td>event_type, status, total_value, deposit_paid</td></tr>
+<tr><td><code>event_venues</code></td><td>Venue assignments</td><td>event_id, venue_id, usage_date, start_time</td></tr>
+<tr><td><code>event_beos</code></td><td>Banquet Event Orders</td><td>event_id, beo_number, revision, status</td></tr>
+<tr><td><code>beo_line_items</code></td><td>BEO details</td><td>line_type, quantity, unit_price, timing</td></tr>
+<tr><td><code>event_deposits</code></td><td>Payment schedule</td><td>event_id, amount_due, due_date, status</td></tr>
+</table>
+
+<h3>3.7 Inventory</h3>
+<table>
+<tr><th>Table</th><th>Purpose</th><th>Key Fields</th></tr>
+<tr><td><code>inventory_items</code></td><td>Stock SKUs</td><td>sku, name, uom_purchase, uom_consumption</td></tr>
+<tr><td><code>stock_levels</code></td><td>Per-location stock</td><td>item_id, location_id, qty_on_hand, qty_reserved</td></tr>
+<tr><td><code>stock_movements</code></td><td>Transaction log</td><td>movement_type, qty, reference_type, reference_id</td></tr>
+<tr><td><code>purchase_orders</code></td><td>Procurement</td><td>po_number, status, total, expected_delivery</td></tr>
+</table>
+
+<h3>3.8 Housekeeping & Laundry</h3>
+<table>
+<tr><th>Table</th><th>Purpose</th><th>Key Fields</th></tr>
+<tr><td><code>housekeeping_tasks</code></td><td>Cleaning assignments</td><td>room_id, task_type, priority, assigned_to, inspection_score</td></tr>
+<tr><td><code>minibar_consumptions</code></td><td>Guest minibar charges</td><td>room_id, item_id, quantity, posted_to_folio</td></tr>
+<tr><td><code>laundry_orders</code></td><td>Laundry tracking</td><td>order_type, room_id, status, total_amount</td></tr>
+<tr><td><code>laundry_order_items</code></td><td>Item-level tracking</td><td>quantity, color, damage_photo_url</td></tr>
+</table>
+
+<h3>3.9 Integrations</h3>
+<table>
+<tr><th>Table</th><th>Purpose</th><th>Key Fields</th></tr>
+<tr><td><code>ota_mappings</code></td><td>OTA room mapping</td><td>ota_name, ota_room_id, internal_room_type_id</td></tr>
+<tr><td><code>ota_reservations</code></td><td>Imported bookings</td><td>ota_reference, raw_xml, status</td></tr>
+<tr><td><code>itims_config</code></td><td>Govt API credentials</td><td>api_endpoint, auth_type, api_key</td></tr>
+<tr><td><code>itims_guest_logs</code></td><td>Submission log</td><td>payload JSON, response_status, retry_count</td></tr>
+</table>
+
+<h3>3.10 System & Queue</h3>
+<table>
+<tr><th>Table</th><th>Purpose</th><th>Key Fields</th></tr>
+<tr><td><code>system_config</code></td><td>Runtime config</td><td>config_key, config_value</td></tr>
+<tr><td><code>night_audit_logs</code></td><td>Audit run history</td><td>business_date, results_json, status</td></tr>
+<tr><td><code>job_queue</code></td><td>Background jobs</td><td>job_class, job_payload, priority, attempts</td></tr>
+<tr><td><code>job_queue_failed</code></td><td>Dead letter queue</td><td>job_class, error_message</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="auth">4. Authentication & Security</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>4.1 JWT Token Flow</h3>
+<pre><code>┌─────────┐     POST /api/auth/login      ┌─────────┐
+│  ExtJS  │ ─────────────────────────────→│  PHP    │
+│ Client  │  {username, password, device} │  Auth   │
+│         │←──────────────────────────────│ Controller│
+│         │  {access_token, refresh_token,│         │
+│         │   expires_in, user}           │         │
+└─────────┘                               └─────────┘
+     │                                          │
+     │ Every API call: Authorization: Bearer    │
+     │                                          │
+     ▼                                          ▼
+┌─────────┐     Token expired (401)        ┌─────────┐
+│  ExtJS  │ ─────────────────────────────→│  PHP    │
+│ Client  │  POST /api/auth/refresh        │  Auth   │
+│         │  {refresh_token}               │         │
+│         │←──────────────────────────────│         │
+│         │  {new_access_token, ...}       │         │
+└─────────┘                               └─────────┘</code></pre>
+
+<h3>4.2 Token Specifications</h3>
+<table>
+<tr><th>Property</th><th>Access Token</th><th>Refresh Token</th></tr>
+<tr><td>TTL</td><td>1 hour (3600s)</td><td>7 days (604800s)</td></tr>
+<tr><td>Algorithm</td><td>HS256</td><td>HS256</td></tr>
+<tr><td>Payload</td><td>user_id, permissions, department</td><td>user_id, jti</td></tr>
+<tr><td>Storage</td><td>localStorage / memory</td><td>localStorage</td></tr>
+<tr><td>Rotation</td><td>—</td><td>Single-use, revoked on use</td></tr>
+</table>
+
+<h3>4.3 Role-Based Access</h3>
+<table>
+<tr><th>Role</th><th>Key Permissions</th></tr>
+<tr><td>Front Desk Agent</td><td>reservation.view, reservation.create, reservation.checkin, guest.manage, folio.view</td></tr>
+<tr><td>F&B Manager</td><td>fb.manage, pos.order, inventory.view, kds.view, report.view</td></tr>
+<tr><td>Chef</td><td>kds.view, kds.action, inventory.issue</td></tr>
+<tr><td>Housekeeper</td><td>housekeeping.task, room.status</td></tr>
+<tr><td>Night Auditor</td><td>audit.run, folio.view, report.view</td></tr>
+<tr><td>Manager</td><td>All permissions (*)</td></tr>
+</table>
+
+<h3>4.4 Security Measures</h3>
+<div class="grid-2">
+<div>
+<h4>Server-Side</h4>
+<ul>
+<li>Passwords hashed with <code>password_hash($pw, PASSWORD_ARGON2ID)</code></li>
+<li>PDO prepared statements (SQL injection prevention)</li>
+<li>Rate limiting: 10r/s API, 5r/m login</li>
+<li>HTTPS only (TLS 1.2+)</li>
+<li>CORS whitelist</li>
+<li>Audit logs for all data changes</li>
+</ul>
+</div>
+<div>
+<h4>Client-Side</h4>
+<ul>
+<li>ExtJS auto-encodes grid renderers (XSS prevention)</li>
+<li>JWT auto-refresh before expiry</li>
+<li>Route guards enforce authentication</li>
+<li>Department-based module hiding</li>
+<li>Session timeout handling</li>
+</ul>
+</div>
+</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="rooms">5. Room Management</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>5.1 Room Status Workflow</h3>
+<pre><code>CHECKOUT ──► VACANT DIRTY ──► CLEANING ──► VACANT CLEAN ──► INSPECTED ──► CHECKIN
+     ▲                                              │
+     └────────────── MAINTENANCE ◄──────────────────┘</code></pre>
+
+<h3>5.2 Rate Plan Engine</h3>
+<table>
+<tr><th>Feature</th><th>Description</th></tr>
+<tr><td>Base Rate</td><td>Fixed nightly rate per room type</td></tr>
+<tr><td>Derived Rates</td><td>Linked to parent rate: +$20 or -10%</td></tr>
+<tr><td>Seasonal Overrides</td><td>Date-range specific pricing</td></tr>
+<tr><td>Day-of-Week</td><td>Different rates for weekends</td></tr>
+<tr><td>Length-of-Stay</td><td>Discounts for 3+ nights</td></tr>
+<tr><td>Restrictions</td><td>Min/max stay, closed to arrival/departure</td></tr>
+</table>
+
+<h3>5.3 Availability Calculation</h3>
+<div class="alert alert-info">
+Overbooking is controlled via <code>availability_controls.total_rooms</code> which can exceed physical room count (e.g., 105 for 100 rooms to allow 5% overbook).
+</div>
+
+<h3>5.4 ExtJS Components</h3>
+<table>
+<tr><th>Component</th><th>Type</th><th>Purpose</th></tr>
+<tr><td>RoomGrid</td><td>Ext.grid.Panel</td><td>Buffered rendering, status color coding</td></tr>
+<tr><td>FloorPlanView</td><td>Ext.panel.Panel</td><td>Visual floor plan with clickable rooms</td></tr>
+<tr><td>RatePlanCalendar</td><td>Ext.calendar.panel.Panel</td><td>Rate overrides by date</td></tr>
+<tr><td>RoomTypeForm</td><td>Ext.form.Panel</td><td>Amenities, images, rate history</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="reservations">6. Reservations & Booking</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>6.1 Booking Sources</h3>
+<span class="badge badge-blue">Direct</span>
+<span class="badge badge-green">OTA</span>
+<span class="badge badge-orange">Walk-in</span>
+<span class="badge badge-purple">Phone</span>
+<span class="badge badge-red">Agent</span>
+
+<h3>6.2 Reservation Rules</h3>
+<ul>
+<li>Real-time availability check with <code>SELECT FOR UPDATE</code></li>
+<li>Waitlist management with auto-allocation</li>
+<li>Cancellation policy enforcement</li>
+<li>Deposit and partial payment support</li>
+<li>Multi-room under single master folio</li>
+<li>Early check-in / late check-out charge automation</li>
+</ul>
+
+<h3>6.3 ExtJS Components</h3>
+<table>
+<tr><th>Component</th><th>Type</th><th>Purpose</th></tr>
+<tr><td>ReservationWizard</td><td>Ext.panel.Panel (card layout)</td><td>4-step: Guest → Room → Rate → Confirm</td></tr>
+<tr><td>AvailabilityGrid</td><td>Ext.grid.Panel</td><td>Pivot-style nightly availability</td></tr>
+<tr><td>GuestSearchCombo</td><td>Ext.form.field.ComboBox</td><td>Remote search with inline add</td></tr>
+<tr><td>ReservationCalendar</td><td>Ext.calendar.panel.Panel</td><td>Drag-drop room reassignment</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="folio">7. Folio & Billing</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>7.1 Folio Types</h3>
+<table>
+<tr><th>Type</th><th>Use Case</th></tr>
+<tr><td>MASTER</td><td>Primary folio for group bookings</td></tr>
+<tr><td>GUEST</td><td>Individual guest folio</td></tr>
+<tr><td>GROUP</td><td>Corporate account folio</td></tr>
+</table>
+
+<h3>7.2 Transaction Integrity</h3>
+<div class="alert alert-warning">
+Transactions are <strong>never deleted</strong>. Corrections use reversing entries (debit/credit pairs). All posts go through <code>FolioService::postTransaction()</code> wrapped in DB transactions.
+</div>
+
+<h3>7.3 Night Audit Posting</h3>
+<pre><code>STEP 1: Validate (open folios, ghost rooms)
+STEP 2: Post Room + Tax for all checked-in guests
+STEP 3: Process no-shows (mark + charge)
+STEP 4: Roll availability to next business date
+STEP 5: Generate reports (async queue)</code></pre>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="fb">8. F&B / POS</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>8.1 Outlet Types</h3>
+<table>
+<tr><th>Outlet</th><th>Features</th></tr>
+<tr><td>Restaurant</td><td>Table management, floor plan, KDS integration</td></tr>
+<tr><td>Bar</td><td>Quick service, tab management</td></tr>
+<tr><td>Room Service</td><td>Room validation, delivery scheduling</td></tr>
+<tr><td>Cafe</td><td>Counter service, takeaway</td></tr>
+</table>
+
+<h3>8.2 POS Touch Interface Layout</h3>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│  TOP BAR (Status, Table #, Server, Time)                    │
+├──────────────────────┬──────────────────────────────────────┤
+│   MENU BROWSER       │     ORDER TICKET                     │
+│   (Left 55%)         │     (Right 45%)                      │
+│                      │                                      │
+│   [Categories]       │   Item          Qty   Total          │
+│   ┌──────────────┐   │   Espresso      2      8.00         │
+│   │ [Beverages]  │   │   Club Sandwich 1     12.00         │
+│   │ [Mains]      │   │                                      │
+│   └──────────────┘   │   Subtotal:        20.00            │
+│                      │   Tax (10%):        2.00            │
+│   [Menu Items Grid]  │   TOTAL:           22.00            │
+│   ┌──┬──┬──┬──┐      │                                      │
+│   │🍔│🍕│🥗│🍝│      │   [PAY] [ROOM CHRG] [HOLD] [DISC]  │
+│   └──┴──┴──┴──┘      │                                      │
+└──────────────────────┴──────────────────────────────────────┘</code></pre>
+
+<h3>8.3 Touch Gestures</h3>
+<table>
+<tr><th>Gesture</th><th>Action</th></tr>
+<tr><td>Single Tap</td><td>Add 1 qty to ticket</td></tr>
+<tr><td>Double Tap</td><td>Open modifier/options panel</td></tr>
+<tr><td>Long Press</td><td>Show item details / mark sold out</td></tr>
+<tr><td>Swipe Left (ticket line)</td><td>Reveal Edit/Void actions</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="kds">9. Kitchen Display System (KDS)</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>9.1 KDS Screen Layout</h3>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│  HOT KITCHEN    ACTIVE: 5  NEW: 2  PREP: 2  READY: 1  14:32 │
+├─────────────────────┬─────────────────────┬─────────────────┤
+│  NEW (Red)          │  PREPARING (Yellow) │  READY (Green)  │
+│                     │                     │                 │
+│  Ticket #12         │  Ticket #10         │  Ticket #08     │
+│  Table 5            │  Table 3            │  Table 1        │
+│  14:32 (5m) ⚠️      │  14:28 (9m)         │  14:25 (12m)    │
+│                     │                     │                 │
+│  2x Burger          │  1x Steak           │  1x Salad       │
+│  1x Fries           │  2x Pasta           │  2x Soup        │
+│                     │                     │                 │
+│  [▶ START]          │  [✓ READY]          │  [⬆ BUMP]       │
+└─────────────────────┴─────────────────────┴─────────────────┘</code></pre>
+
+<h3>9.2 Real-Time Architecture</h3>
+<table>
+<tr><th>Component</th><th>Technology</th></tr>
+<tr><td>Server Push</td><td>Server-Sent Events (SSE)</td></tr>
+<tr><td>Endpoint</td><td><code>GET /api/kds/stream?station=HOT_KITCHEN</code></td></tr>
+<tr><td>Heartbeat</td><td>Every 15 seconds</td></tr>
+<tr><td>Reconnection</td><td>Auto-retry every 5 seconds</td></tr>
+<tr><td>Offline Buffer</td><td>MySQL queue + retry</td></tr>
+</table>
+
+<h3>9.3 Allergy Alert Escalation</h3>
+<div class="alert alert-danger">
+When special instructions contain keywords like "allergy", "nut", "shellfish":
+<ol>
+<li>Ticket priority auto-set to <strong>ALLERGY</strong></li>
+<li>KDS screen flashes red with alarm sound</li>
+<li>Manager receives SSE push + SMS alert</li>
+<li>Chef must acknowledge before proceeding</li>
+</ol>
+</div>
+
+<h3>9.4 Expo Station</h3>
+<p>Consolidated view showing tickets from ALL stations with cross-station item tracking. Displays progress bar (% items ready) and "Mark Served" button for complete orders.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="events">10. Conference & Banqueting</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>10.1 Venue Types & Capacities</h3>
+<table>
+<tr><th>Venue Type</th><th>Layouts</th></tr>
+<tr><td>Ballroom</td><td>Theater, Banquet, Cocktail, Classroom</td></tr>
+<tr><td>Meeting Room</td><td>Boardroom, U-Shape, Theater</td></tr>
+<tr><td>Boardroom</td><td>Fixed table, 8-20 pax</td></tr>
+<tr><td>Outdoor</td><td>Cocktail, Banquet</td></tr>
+</table>
+
+<h3>10.2 Event Status Pipeline</h3>
+<pre><code>ENQUIRY → TENTATIVE → CONFIRMED → SETUP → IN_PROGRESS → COMPLETED
+             ↑___________↓ (deposit required to confirm)</code></pre>
+
+<h3>10.3 BEO Structure</h3>
+<table>
+<tr><th>Section</th><th>Content</th></tr>
+<tr><td>Event Details</td><td>Name, date, venue, expected/guaranteed pax</td></tr>
+<tr><td>Menu Packages</td><td>Breakfast, coffee breaks, lunch, dinner per course</td></tr>
+<tr><td>AV Equipment</td><td>Projectors, microphones, screens</td></tr>
+<tr><td>Room Setup</td><td>Layout type, furniture, decorations</td></tr>
+<tr><td>Staffing</td><td>Servers, bartenders, technicians</td></tr>
+<tr><td>Financial</td><td>Line items, service charge, tax, grand total</td></tr>
+</table>
+
+<h3>10.4 Deposit Schedule</h3>
+<table>
+<tr><th>Installment</th><th>%</th><th>Due</th></tr>
+<tr><td>Initial Deposit</td><td>30%</td><td>90 days before event</td></tr>
+<tr><td>2nd Deposit</td><td>40%</td><td>30 days before event</td></tr>
+<tr><td>Final Payment</td><td>30%</td><td>7 days before event</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="inventory">11. Inventory & Procurement</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>11.1 Stock Locations</h3>
+<table>
+<tr><th>Location</th><th>Type</th><th>Purpose</th></tr>
+<tr><td>Main Store</td><td>STORE</td><td>Central receiving and bulk storage</td></tr>
+<tr><td>Kitchen</td><td>DEPARTMENT</td><td>Food prep ingredients</td></tr>
+<tr><td>Bar-1</td><td>OUTLET</td><td>Beverages and bar supplies</td></tr>
+<tr><td>Housekeeping</td><td>DEPARTMENT</td><td>Linen, cleaning supplies</td></tr>
+</table>
+
+<h3>11.2 UOM Conversion</h3>
+<p>Example: Wine purchased by <strong>case</strong> (12 bottles), consumed by <strong>bottle</strong>, with conversion factor <code>1 case = 12 bottles</code>.</p>
+
+<h3>11.3 Automatic Stock Deduction</h3>
+<ul>
+<li>POS sale → deduct from outlet stock</li>
+<li>Room minibar restock → deduct from housekeeping stock</li>
+<li>Menu recipe → deduct ingredients on order</li>
+<li>Purchase order receipt → add to main store</li>
+</ul>
+
+<h3>11.4 Reorder Alerts</h3>
+<div class="alert alert-info">
+When <code>qty_on_hand &lt;= reorder_level</code>, system auto-generates purchase requisition. Color-coded grid cells turn red for critical stock.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="laundry">12. Laundry Management</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>12.1 Order Types</h3>
+<table>
+<tr><th>Type</th><th>Workflow</th></tr>
+<tr><td>Guest</td><td>Pickup from room → process → deliver to room → post to folio</td></tr>
+<tr><td>Housekeeping</td><td>Linens, towels — internal cost tracking</td></tr>
+<tr><td>Restaurant</td><td>Table linens, uniforms</td></tr>
+<tr><td>Staff</td><td>Employee uniform service</td></tr>
+</table>
+
+<h3>12.2 Item Tracking</h3>
+<ul>
+<li>Item-level tagging (garment type, color, fabric)</li>
+<li>Damage photo capture</li>
+<li>Turnaround time tracking (target: 24 hours)</li>
+<li>Cost-per-item calculation</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="hk">13. Housekeeping</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>13.1 Mobile App Features</h3>
+<table>
+<tr><th>Feature</th><th>Implementation</th></tr>
+<tr><td>Task List</td><td>ExtJS Modern List with pull-to-refresh</td></tr>
+<tr><td>Status Update</td><td>Swipe actions: Start → Complete</td></tr>
+<tr><td>Photo Upload</td><td>HTML5 Camera API → base64 → upload</td></tr>
+<tr><td>Minibar Restock</td><td>Auto-deduct inventory, post to folio</td></tr>
+<tr><td>Offline Mode</td><td>localStorage queue → sync on reconnect</td></tr>
+</table>
+
+<h3>13.2 Supervisor View</h3>
+<ul>
+<li>Inspection queue with scoring (1-5 stars)</li>
+<li>Re-assign tasks between housekeepers</li>
+<li>Productivity reporting (rooms cleaned per attendant)</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="nightaudit">14. Night Audit</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>14.1 Step Pipeline</h3>
+<pre><code>STEP 1: Roll Date ──► STEP 2: Verify Rates ──► STEP 3: Post Room+Tax
+     ▲                      ▲                        ▲
+     │                      │                        │
+STEP 8: Reports      STEP 7: Backup           STEP 4: Post Packages
+     │                      │                        │
+STEP 6: Reconcile    STEP 5: Check Open Folios ─────┘</code></pre>
+
+<h3>14.2 Stored Procedures</h3>
+<table>
+<tr><th>Procedure</th><th>Purpose</th></tr>
+<tr><td><code>sp_night_audit_check_open_txns</code></td><td>Validates no unbalanced folios or ghost rooms</td></tr>
+<tr><td><code>sp_night_audit_post_room_charges</code></td><td>Posts room charge + tax for all checked-in guests</td></tr>
+<tr><td><code>sp_night_audit_process_no_shows</code></td><td>Marks no-shows and posts penalty charges</td></tr>
+<tr><td><code>sp_night_audit_roll_availability</code></td><td>Creates next day's availability records</td></tr>
+</table>
+
+<h3>14.3 Pre-Flight Checks</h3>
+<ul>
+<li>Open folios with unposted transactions</li>
+<li>Ghost occupied rooms (room occupied but no active reservation)</li>
+<li>Checked-in guests without occupied rooms</li>
+<li>Rate discrepancies</li>
+<li>Rooms pending inspection</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="ota">15. OTA Integration</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>15.1 Supported Channels</h3>
+<table>
+<tr><th>OTA</th><th>Protocol</th><th>Auth</th></tr>
+<tr><td>Booking.com</td><td>XML API (OTA standards)</td><td>HTTP Basic Auth</td></tr>
+<tr><td>Expedia</td><td>EQC XML</td><td>HTTP Basic Auth</td></tr>
+<tr><td>Agoda</td><td>XML/JSON</td><td>API Key</td></tr>
+<tr><td>Trip.com</td><td>REST JSON</td><td>OAuth 2.0</td></tr>
+</table>
+
+<h3>15.2 Sync Operations</h3>
+<table>
+<tr><th>Direction</th><th>Frequency</th><th>Method</th></tr>
+<tr><td>Availability Push</td><td>Every 5 minutes</td><td>Cron job</td></tr>
+<tr><td>Rate Push</td><td>Every 5 minutes</td><td>Cron job</td></tr>
+<tr><td>Reservation Pull</td><td>Every 5 minutes</td><td>Cron job</td></tr>
+<tr><td>Booking Confirm</td><td>Real-time</td><td>Webhook/API</td></tr>
+</table>
+
+<h3>15.3 Auto-Import Flow</h3>
+<pre><code>OTA Reservation → Parse XML → Map room type → Create guest → 
+Create reservation → Auto-assign room → Confirm to OTA → 
+Update availability</code></pre>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="itims">16. ITIMS Integration</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>16.1 Typical ITIMS Requirements</h3>
+<ul>
+<li>Guest registration data push (name, nationality, passport, dates)</li>
+<li>Real-time or nightly batch transmission</li>
+<li>Mandatory field validation</li>
+<li>Retry queue for failed submissions</li>
+<li>Audit logs for regulatory inspection</li>
+</ul>
+
+<h3>16.2 Resilience Design</h3>
+<div class="alert alert-info">
+Failed ITIMS submissions are queued in <code>itims_guest_logs</code> with exponential backoff. Check-in is <strong>never blocked</strong> if ITIMS is down. Manual retry available via admin panel.</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="queue">17. Background Job Queue</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>17.1 Queue Architecture</h3>
+<pre><code>┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│   DISPATCH  │────►│  MySQL Queue│────►│   WORKERS   │
+│  (PHP App)  │     │  job_queue  │     │  (systemd)  │
+└─────────────┘     └─────────────┘     └─────────────┘
+                                              │
+                    ┌─────────────┐          │
+                    │ Failed Jobs │◄─────────┘
+                    │  (retry)    │
+                    └─────────────┘</code></pre>
+
+<h3>17.2 Queue Types</h3>
+<table>
+<tr><th>Queue</th><th>Purpose</th><th>Frequency</th></tr>
+<tr><td><code>default</code></td><td>General async tasks</td><td>Always running</td></tr>
+<tr><td><code>ota</code></td><td>OTA sync & availability push</td><td>Every 5 min</td></tr>
+<tr><td><code>itims</code></td><td>Government reporting</td><td>Every 15 min</td></tr>
+<tr><td><code>kds-print</code></td><td>Kitchen printer queue</td><td>Every 30 sec</td></tr>
+<tr><td><code>reports</code></td><td>PDF/Excel generation</td><td>On demand</td></tr>
+<tr><td><code>events</code></td><td>Event cleanup & reminders</td><td>Daily</td></tr>
+</table>
+
+<h3>17.3 Job Classes</h3>
+<table>
+<tr><th>Class</th><th>Description</th></tr>
+<tr><td><code>OTASyncJob</code></td><td>Pull reservations, push availability</td></tr>
+<tr><td><code>ITIMSSyncJob</code></td><td>Submit guest data to government</td></tr>
+<tr><td><code>NightAuditReportJob</code></td><td>Generate revenue/occupancy reports</td></tr>
+<tr><td><code>KDSPrintJob</code></td><td>Process ESC/POS printer queue</td></tr>
+<tr><td><code>NotificationJob</code></td><td>Email, SMS, push notifications</td></tr>
+<tr><td><code>EventCleanupJob</code></td><td>Auto-cancel unpaid tentative events</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="extjs">18. ExtJS Frontend Architecture</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>18.1 Application Structure</h3>
+<pre><code>app/
+├── app.js                    # Application bootstrap + router
+├── store/
+│   └── Auth.js               # JWT state manager (singleton)
+├── model/
+│   ├── Room.js
+│   ├── Reservation.js
+│   ├── Guest.js
+│   └── ...
+├── view/
+│   ├── main/
+│   │   └── Main.js           # Viewport with nav + content area
+│   ├── auth/
+│   │   └── Login.js          # PIN/Badge + Password login
+│   ├── frontdesk/
+│   │   ├── FrontDeskModule.js
+│   │   ├── ReservationWizard.js
+│   │   └── CheckInWindow.js
+│   ├── pos/
+│   │   ├── POSViewport.js    # 3-zone touch layout
+│   │   ├── MenuGrid.js       # Tile-based menu browser
+│   │   ├── TicketPanel.js    # Order ticket + actions
+│   │   └── Modals/           # QuantityPad, Payment, RoomLookup
+│   ├── kds/
+│   │   ├── KDSViewport.js    # 3-column status board
+│   │   ├── TicketColumn.js   # NEW / PREPARING / READY
+│   │   ├── expo/
+│   │   │   └── ExpoViewport.js
+│   │   └── AllergyAlertOverlay.js
+│   ├── inventory/
+│   │   ├── StockGrid.js
+│   │   └── MovementForm.js
+│   ├── events/
+│   │   ├── EventCalendar.js
+│   │   ├── BEOEditor.js
+│   │   └── VenueManager.js
+│   ├── housekeeping/
+│   │   ├── HKApp.js          # Mobile-optimized
+│   │   └── TaskBoard.js      # Kanban-style
+│   ├── nightaudit/
+│   │   └── NightAuditPanel.js
+│   └── admin/
+│       ├── UserManager.js
+│       └── AuditLogViewer.js
+├── controller/
+│   └── (inline in views via MVVM)
+└── util/
+    ├── AuthInterceptor.js    # Auto-attach JWT, handle 401
+    ├── ApiClient.js          # Wrapper for all AJAX
+    ├── Constants.js          # Status enums, colors
+    └── Formatters.js         # Currency, date, phone</code></pre>
+
+<h3>18.2 Lazy Loading Strategy</h3>
+<p>Modules are loaded on first navigation via <code>Ext.require()</code> and cached in memory. This keeps initial load under 500KB while supporting 15+ modules.</p>
+
+<h3>18.3 Responsive Breakpoints</h3>
+<table>
+<tr><th>Device</th><th>Width</th><th>Primary View</th></tr>
+<tr><td>Desktop</td><td>> 1200px</td><td>Full grid + forms + dashboards</td></tr>
+<tr><td>Tablet (POS)</td><td>768-1200px</td><td>Touch-optimized POS, KDS</td></tr>
+<tr><td>Mobile (HK)</td><td>< 768px</td><td>List-based, swipe actions, offline</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="deploy">19. Deployment</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<h3>19.1 Server Requirements (50-room property)</h3>
+<table>
+<tr><th>Component</th><th>Minimum</th><th>Recommended</th></tr>
+<tr><td>CPU</td><td>4 cores</td><td>8 cores</td></tr>
+<tr><td>RAM</td><td>16 GB</td><td>32 GB</td></tr>
+<tr><td>Storage</td><td>200 GB SSD</td><td>500 GB NVMe SSD</td></tr>
+<tr><td>Network</td><td>1 Gbps</td><td>1 Gbps dedicated</td></tr>
+<tr><td>UPS</td><td>1500VA</td><td>3000VA</td></tr>
+</table>
+
+<h3>19.2 Software Stack</h3>
+<table>
+<tr><th>Layer</th><th>Software</th><th>Version</th></tr>
+<tr><td>OS</td><td>Ubuntu Server</td><td>22.04 LTS</td></tr>
+<tr><td>Web Server</td><td>Nginx</td><td>1.24+</td></tr>
+<tr><td>PHP</td><td>PHP-FPM</td><td>8.2</td></tr>
+<tr><td>Database</td><td>MySQL</td><td>8.0</td></tr>
+<tr><td>Cache</td><td>Redis</td><td>7.x</td></tr>
+<tr><td>Queue</td><td>systemd + PHP CLI</td><td>—</td></tr>
+</table>
+
+<h3>19.3 Nginx Key Configurations</h3>
+<ul>
+<li>HTTP/2 with SSL (Let's Encrypt)</li>
+<li>Rate limiting: API 10r/s, Login 5r/m</li>
+<li>SSE endpoint with <code>proxy_buffering off</code></li>
+<li>Static assets cached 1 year</li>
+<li>Security headers (CSP, HSTS, X-Frame-Options)</li>
+</ul>
+
+<h3>19.4 Backup Strategy</h3>
+<table>
+<tr><th>Data</th><th>Frequency</th><th>Retention</th><th>Destination</th></tr>
+<tr><td>MySQL Database</td><td>Daily</td><td>30 days</td><td>S3 / Backblaze B2</td></tr>
+<tr><td>Application Code</td><td>Weekly</td><td>12 weeks</td><td>S3 / Git</td></tr>
+<tr><td>Uploads / Reports</td><td>Daily</td><td>90 days</td><td>S3</td></tr>
+<tr><td>Binary Logs</td><td>Continuous</td><td>7 days</td><td>Local + S3</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="checklist">20. Go-Live Checklist</h2>
+<!-- ============================================================ -->
+
+<div class="card">
+<table>
+<tr><th>#</th><th>Item</th><th>Status</th></tr>
+<tr><td>1</td><td>Server provisioned with Ubuntu 22.04 LTS</td><td>☐</td></tr>
+<tr><td>2</td><td>All system packages installed (nginx, mysql, php, redis)</td><td>☐</td></tr>
+<tr><td>3</td><td>MySQL configured with InnoDB tuning</td><td>☐</td></tr>
+<tr><td>4</td><td>Database schema imported and tested</td><td>☐</td></tr>
+<tr><td>5</td><td>PHP-FPM pool configured and running</td><td>☐</td></tr>
+<tr><td>6</td><td>Nginx configured with SSL (Let's Encrypt)</td><td>☐</td></tr>
+<tr><td>7</td><td>.env file created with production secrets</td><td>☐</td></tr>
+<tr><td>8</td><td>File permissions set (www-data ownership)</td><td>☐</td></tr>
+<tr><td>9</td><td>Redis secured with password</td><td>☐</td></tr>
+<tr><td>10</td><td>Firewall enabled (UFW) — only 22, 80, 443 open</td><td>☐</td></tr>
+<tr><td>11</td><td>Fail2ban configured and running</td><td>☐</td></tr>
+<tr><td>12</td><td>Queue workers enabled via systemd</td><td>☐</td></tr>
+<tr><td>13</td><td>Cron jobs scheduled (OTA, ITIMS, backups)</td><td>☐</td></tr>
+<tr><td>14</td><td>Backup scripts tested (full restore verified)</td><td>☐</td></tr>
+<tr><td>15</td><td>Monitoring installed (Netdata or similar)</td><td>☐</td></tr>
+<tr><td>16</td><td>Alerting configured (email + SMS)</td><td>☐</td></tr>
+<tr><td>17</td><td>ExtJS app built for production (sencha app build production)</td><td>☐</td></tr>
+<tr><td>18</td><td>API endpoints tested with Thunder Client</td><td>☐</td></tr>
+<tr><td>19</td><td>JWT authentication verified</td><td>☐</td></tr>
+<tr><td>20</td><td>Rate limiting tested</td><td>☐</td></tr>
+<tr><td>21</td><td>KDS SSE stream tested on kitchen display</td><td>☐</td></tr>
+<tr><td>22</td><td>POS touch interface tested on tablet</td><td>☐</td></tr>
+<tr><td>23</td><td>Night audit procedure tested in staging</td><td>☐</td></tr>
+<tr><td>24</td><td>Disaster recovery drill completed</td><td>☐</td></tr>
+<tr><td>25</td><td>SSL certificate auto-renewal verified</td><td>☐</td></tr>
+<tr><td>26</td><td>Training completed for all departments</td><td>☐</td></tr>
+</table>
+</div>
+
+<div class="footer">
+<p><strong>Stayio Hospitality Management System</strong></p>
+<p>Complete Technical Specification | ExtJS + PHP + MySQL</p>
+<p>Generated: 2026-07-26 | For internal development use only</p>
+</div>
+
+</div>
+</body>
+</html>
