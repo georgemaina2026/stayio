@@ -1,90 +1,108 @@
+/**
+ * Application shell: a two-card viewport holding the login screen and, once
+ * authenticated, the module workspace.
+ *
+ * Rewritten. The previous version could not run:
+ *   - It called Hospitality.store.Auth in checkAuthState and applyPermissions,
+ *     a namespace no class in this project defines.
+ *   - It required Stayio.view.auth.Login, which had never been written.
+ *   - It mixed toolkits: `initialize` and `docked` are Modern, while it
+ *     extended the Classic Ext.container.Viewport.
+ *   - Its nav buttons carried a custom `route`/`permission` config and were
+ *     read with btn.getRoute(), which only exists for declared configs.
+ */
 Ext.define('Stayio.view.main.Main', {
     extend: 'Ext.container.Viewport',
     xtype: 'app-main',
 
     requires: [
-        'Stayio.util.AuthInterceptor',
-        'Stayio.view.auth.Login'
+        'Stayio.view.main.MainController',
+        'Stayio.view.auth.Login',
+        'Stayio.util.Session',
+        'Ext.layout.container.Card',
+        'Ext.toolbar.Toolbar'
     ],
 
-     controller: 'main',
-    viewModel: 'main',
-    
+    controller: 'main',
+
     layout: 'card',
-    
+
+    // The controller decides which card to show, but only once the viewport is
+    // rendered — before that, lookupReference and child queries are unsafe.
+    listeners: {
+        afterrender: 'onAfterRender'
+    },
+
     items: [{
+        // Card 0 — login
         xtype: 'auth-login',
-        itemId: 'loginCard'
+        itemId: 'loginCard',
+        listeners: { loginsuccess: 'onLoginSuccess' }
     }, {
+        // Card 1 — the authenticated workspace
         xtype: 'container',
-        itemId: 'appContainer',
-        layout: 'border', // or responsive layout
-        
+        itemId: 'workspaceCard',
+        layout: 'border',
+
         items: [{
             xtype: 'toolbar',
-            docked: 'top',
-            height: 50,
+            region: 'north',
+            cls: 'stayio-appheader',
+            height: 52,
+            padding: '0 10',
+
             items: [{
                 xtype: 'component',
-                html: '🏨 HMS',
-                cls: 'app-brand'
+                cls: 'stayio-brand',
+                html: 'Stay<span class="io">IO</span>'
+                    + '<span class="stayio-brand-sub">Hospitality</span>'
             }, {
-                xtype: 'segmentedbutton',
-                allowMultiple: false,
-                bind: {
-                    hidden: '{!isAuthenticated}'
-                },
-                items: [
-                    { text: 'Front Desk', route: 'frontdesk', permission: 'reservation.view' },
-                    { text: 'POS', route: 'pos', permission: 'fb.order' },
-                    { text: 'KDS', route: 'kds', permission: 'kds.view' },
-                    { text: 'Inventory', route: 'inventory', permission: 'inventory.view' },
-                    { text: 'Night Audit', route: 'nightaudit', permission: 'audit.run' },
-                    { text: 'Admin', route: 'admin', permission: 'user.manage' }
-                ],
-                listeners: {
-                    change: 'onNavChange'
-                }
-            }, '->', {
+                xtype: 'tbspacer',
+                width: 18
+            }, {
+                // Module buttons are built at runtime from the user's
+                // permissions, so a user never sees a module they cannot open.
+                xtype: 'container',
+                itemId: 'moduleNav',
+                cls: 'stayio-nav',
+                layout: { type: 'hbox', align: 'stretch' }
+            },
+                '->',
+            {
                 xtype: 'component',
-                bind: { html: '👤 {userName} | {userDepartment}' }
+                itemId: 'userLabel',
+                cls: 'stayio-user'
             }, {
                 xtype: 'button',
+                itemId: 'signOutButton',
                 iconCls: 'x-fa fa-sign-out-alt',
-                handler: 'onLogout',
-                bind: { hidden: '{!isAuthenticated}' }
+                tooltip: 'Sign out',
+                handler: 'onSignOut'
             }]
         }, {
+            // Module views are added here on first navigation and kept, so
+            // returning to a module preserves its state.
             xtype: 'container',
-            flex: 1,
-            reference: 'contentArea',
-            layout: 'card'
+            region: 'center',
+            itemId: 'moduleHost',
+            layout: 'card',
+            style: 'background-color:#F4F6F9'
         }]
     }],
-    
-    initialize: function() {
-        this.callParent();
-        this.checkAuthState();
-    },
-    
-    checkAuthState: function() {
-        var authStore = Hospitality.store.Auth;
-        if (authStore.isAuthenticated) {
-            this.setActiveItem(1); // Show app
-            this.applyPermissions();
-        } else {
-            this.setActiveItem(0); // Show login
-        }
-    },
-    
-    applyPermissions: function() {
-        var authStore = Hospitality.store.Auth;
-        var nav = this.down('segmentedbutton');
-        
-        nav.items.each(function(btn) {
-            var perm = btn.getPermission ? btn.getPermission() : btn.permission;
-            var hasPerm = authStore.hasPermission(perm) || authStore.canAccessModule(btn.getRoute());
-            btn.setHidden(!hasPerm);
-        });
-    }
+
+    /**
+     * Modules the shell can show. `permission` decides whether the button is
+     * rendered at all; `view` is required lazily on first navigation so the
+     * initial page load does not pull in every module.
+     */
+    modules: [
+        { route: 'frontdesk',    text: 'Front Desk', permission: 'reservation.view',  view: 'Stayio.view.frontdesk.FrontDeskPanel' },
+        { route: 'rooms',        text: 'Rooms',      permission: 'room.view',         view: 'Stayio.view.rooms.RoomGrid' },
+        { route: 'pos',          text: 'POS',        permission: 'pos.order',         view: 'Stayio.view.pos.POSViewport' },
+        { route: 'kds',          text: 'Kitchen',    permission: 'kds.view',          view: 'Stayio.view.kds.KDSViewport' },
+        { route: 'housekeeping', text: 'Housekeeping', permission: 'housekeeping.view', view: 'Stayio.view.housekeeping.TaskBoard' },
+        { route: 'inventory',    text: 'Inventory',  permission: 'inventory.view',    view: 'Stayio.view.inventory.StockGrid' },
+        { route: 'nightaudit',   text: 'Night Audit', permission: 'audit.view',       view: 'Stayio.view.nightaudit.NightAuditPanel' },
+        { route: 'admin',        text: 'Admin',      permission: 'user.manage',       view: 'Stayio.view.admin.UserManager' }
+    ]
 });

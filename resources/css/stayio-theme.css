@@ -1,0 +1,263 @@
+/* ===========================================================================
+   StayIO brand layer
+   ---------------------------------------------------------------------------
+   An override layer on top of the Sencha Triton theme rather than a compiled
+   theme package, so the brand can be adjusted without a Fashion rebuild. It
+   must be linked AFTER the theme stylesheet for these rules to win.
+
+   Palette taken from the StayIO logotype:
+     navy   #1B3A5C   the wordmark and door glyph
+     orange #F5A03C   the 'IO' and the accent swoosh
+   =========================================================================== */
+
+:root {
+    --stayio-navy:        #1B3A5C;
+    --stayio-navy-dark:   #12283F;
+    --stayio-navy-deep:   #0D1D2E;
+    --stayio-navy-light:  #2A5480;
+    --stayio-orange:      #F5A03C;
+    --stayio-orange-dark: #DE8A26;
+    --stayio-orange-soft: #FDF0DE;
+
+    --stayio-text:        #22303C;
+    --stayio-muted:       #6B7C8C;
+    --stayio-border:      #DDE3EA;
+    --stayio-canvas:      #F4F6F9;
+
+    --stayio-success:     #2E7D4F;
+    --stayio-warning:     #E08A26;
+    --stayio-danger:      #C4362F;
+    --stayio-info:        #2A6F97;
+}
+
+/* --- Application chrome -------------------------------------------------- */
+
+.stayio-appheader {
+    background: linear-gradient(90deg, var(--stayio-navy-dark) 0%, var(--stayio-navy) 100%);
+    border-bottom: 3px solid var(--stayio-orange);
+}
+
+.stayio-appheader .x-toolbar-item,
+.stayio-appheader .x-btn-inner {
+    color: #FFFFFF;
+}
+
+/* Wordmark, rendered as text so no image request is needed in the chrome. */
+.stayio-brand {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    color: #FFFFFF;
+    padding: 0 6px;
+    white-space: nowrap;
+}
+
+.stayio-brand .io { color: var(--stayio-orange); }
+
+.stayio-brand-sub {
+    display: block;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .55);
+    margin-top: -2px;
+}
+
+/* Module navigation in the header */
+.stayio-nav .x-btn {
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+.stayio-nav .x-btn-inner {
+    color: rgba(255, 255, 255, .82) !important;
+    font-weight: 600;
+}
+
+.stayio-nav .x-btn-over .x-btn-inner { color: #FFFFFF !important; }
+
+.stayio-nav .x-btn-pressed,
+.stayio-nav .x-btn-menu-active {
+    background: rgba(255, 255, 255, .10) !important;
+    border-bottom: 3px solid var(--stayio-orange) !important;
+}
+
+.stayio-user {
+    color: rgba(255, 255, 255, .88);
+    font-size: 12px;
+    padding-right: 4px;
+}
+
+.stayio-user b { color: #FFFFFF; }
+
+/* --- Login -------------------------------------------------------------- */
+
+.stayio-login-canvas {
+    background: linear-gradient(160deg, #1B3A5C 0%, #12283F 55%, #0D1D2E 100%);
+}
+
+.stayio-login-card {
+    background: #FFFFFF;
+    border-radius: 10px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .38);
+}
+
+.stayio-login-brand {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    color: var(--stayio-navy);
+    text-align: center;
+    line-height: 1.1;
+}
+
+.stayio-login-brand .io { color: var(--stayio-orange); }
+
+.stayio-login-tagline {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: var(--stayio-muted);
+    margin-top: 6px;
+}
+
+.stayio-login-property {
+    text-align: center;
+    font-size: 13px;
+    color: var(--stayio-text);
+    font-weight: 600;
+    margin-top: 18px;
+}
+
+.stayio-login-error {
+    background: #FDECEA;
+    border-left: 3px solid var(--stayio-danger);
+    color: #8E2018;
+    font-size: 12px;
+    padding: 9px 12px;
+    border-radius: 3px;
+}
+
+.stayio-login-foot {
+    text-align: center;
+    font-size: 11px;
+    color: var(--stayio-muted);
+}
+
+.stayio-login-foot .accent { color: var(--stayio-orange-dark); font-weight: 600; }
+
+/* Primary action button */
+.stayio-btn-primary {
+    background: var(--stayio-orange) !important;
+    border-color: var(--stayio-orange-dark) !important;
+    border-radius: 4px !important;
+}
+
+.stayio-btn-primary .x-btn-inner {
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    letter-spacing: .4px;
+}
+
+.stayio-btn-primary.x-btn-over  { background: var(--stayio-orange-dark) !important; }
+.stayio-btn-primary.x-btn-pressed { background: #C87A1D !important; }
+
+/* --- Status pills -------------------------------------------------------
+   Used by Formatters#roomStatus and the reservation/order status renderers.
+   Class names are the lowercased enum value, so a new status in the schema
+   only needs a colour added here.
+   ----------------------------------------------------------------------- */
+
+.stayio-pill,
+.stayio-legend {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+.stayio-legend { margin-right: 8px; }
+
+/* Room status */
+.stayio-status-vacant_clean  { background: #E3F3E9; color: #1E6B3D; }
+.stayio-status-inspected     { background: #DDEEF8; color: #1A5A80; }
+.stayio-status-vacant_dirty  { background: #FDF0DE; color: #9A5B0E; }
+.stayio-status-occupied      { background: #E2E9F2; color: var(--stayio-navy); }
+.stayio-status-ooo,
+.stayio-status-out_of_order  { background: #FDECEA; color: #93251E; }
+.stayio-status-maintenance   { background: #EFEAF6; color: #5B3E86; }
+
+/* Housekeeping */
+.stayio-status-clean     { background: #E3F3E9; color: #1E6B3D; }
+.stayio-status-dirty     { background: #FDF0DE; color: #9A5B0E; }
+.stayio-status-cleaning  { background: #DDEEF8; color: #1A5A80; }
+
+/* Reservation status */
+.stayio-status-tentative    { background: #FDF0DE; color: #9A5B0E; }
+.stayio-status-confirmed    { background: #E3F3E9; color: #1E6B3D; }
+.stayio-status-checked_in    { background: #E2E9F2; color: var(--stayio-navy); }
+.stayio-status-checked_out   { background: #EEF1F4; color: var(--stayio-muted); }
+.stayio-status-cancelled    { background: #FDECEA; color: #93251E; }
+.stayio-status-no_show      { background: #F3E4E3; color: #7A2A24; }
+
+/* Order and ticket status */
+.stayio-status-open       { background: #DDEEF8; color: #1A5A80; }
+.stayio-status-new        { background: #FDECEA; color: #93251E; }
+.stayio-status-sent       { background: #FDF0DE; color: #9A5B0E; }
+.stayio-status-preparing  { background: #FDF0DE; color: #9A5B0E; }
+.stayio-status-ready      { background: #E3F3E9; color: #1E6B3D; }
+.stayio-status-served     { background: #EEF1F4; color: var(--stayio-muted); }
+.stayio-status-billed     { background: #E2E9F2; color: var(--stayio-navy); }
+.stayio-status-paid       { background: #E3F3E9; color: #1E6B3D; }
+.stayio-status-voided,
+.stayio-status-void       { background: #EEF1F4; color: #8A959E; text-decoration: line-through; }
+
+/* Priority */
+.stayio-status-normal   { background: #EEF1F4; color: var(--stayio-muted); }
+.stayio-status-rush     { background: #FDF0DE; color: #9A5B0E; }
+.stayio-status-vip      { background: #EFEAF6; color: #5B3E86; }
+.stayio-status-allergy  { background: var(--stayio-danger); color: #FFFFFF; }
+
+/* --- Grid conventions ---------------------------------------------------- */
+
+/* A credit balance is money owed to the guest, not by them. */
+.stayio-credit-balance { color: var(--stayio-success) !important; font-weight: 600; }
+.stayio-debit-balance  { color: var(--stayio-danger) !important; font-weight: 600; }
+
+/* Money and quantities read far more easily right-aligned and tabular. */
+.stayio-numeric {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Stock at or below reorder level */
+.stayio-row-critical { background-color: #FDECEA !important; }
+.stayio-row-warning  { background-color: #FDF6EA !important; }
+
+.stayio-grid-header .x-column-header {
+    background: var(--stayio-canvas);
+    color: var(--stayio-navy);
+    font-weight: 700;
+}
+
+/* --- Section headings --------------------------------------------------- */
+
+.stayio-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--stayio-navy);
+    letter-spacing: .3px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--stayio-orange);
+    margin-bottom: 10px;
+}
+
+.stayio-muted { color: var(--stayio-muted); }
+.stayio-accent { color: var(--stayio-orange-dark); }

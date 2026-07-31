@@ -80,10 +80,15 @@ Ext.define('Stayio.view.mobile.hk.HKController', {
     onMinibarRestock: function() {
         // Open modal with minibar items for this room
         var roomId = this.getViewModel().get('currentRoom.id');
-        var modal = Ext.create('Hospitality.view.mobile.hk.MinibarModal', {
-            roomId: roomId
+
+        // Was 'Hospitality.view.mobile.hk.MinibarModal' — a namespace no class
+        // in this project defines, so this threw on every tap. Required lazily
+        // because the modal is only needed when a room actually has a minibar.
+        Ext.require('Stayio.view.housekeeping.MinibarModal', function () {
+            Ext.create('Stayio.view.housekeeping.MinibarModal', {
+                roomId: roomId
+            }).show();
         });
-        modal.show();
     },
     
     nextTask: function() {

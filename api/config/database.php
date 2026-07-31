@@ -23,8 +23,13 @@ return [
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         // Real prepared statements, not client-side interpolation.
         PDO::ATTR_EMULATE_PREPARES   => false,
-        // Without this, MySQL returns DECIMAL and INT as strings, and every
-        // monetary value would arrive at the Ext client as "1250.00".
+        // Returns INT and FLOAT columns as PHP numbers rather than strings.
+        //
+        // DECIMAL is deliberately still returned as a string by PDO even with
+        // this off, because no PHP float can represent every DECIMAL(12,2)
+        // exactly. Money therefore arrives at the client as "4500.00", which is
+        // correct — the Ext models declare those fields as 'number' and convert
+        // at the edge rather than risking a rounding error in transit.
         PDO::ATTR_STRINGIFY_FETCHES  => false,
     ],
 ];

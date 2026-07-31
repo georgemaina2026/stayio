@@ -43,8 +43,27 @@ if ($file !== false && is_file($file) && str_starts_with($file, $root)) {
     return false;
 }
 
-// Unknown path: hand back the application shell so Ext's hash router can deal
-// with it.
+/*
+ * A missing asset must 404, not fall through to the shell.
+ *
+ * Serving index.html for a missing .js file makes Ext.Loader parse HTML as
+ * JavaScript, and the only symptom is "Uncaught SyntaxError: Unexpected token
+ * '<'" against a file that looks like it loaded fine — which says nothing about
+ * the real problem, that the class does not exist.
+ */
+$assetExtensions = ['js', 'css', 'json', 'map', 'png', 'jpg', 'jpeg', 'gif', 'svg',
+                    'woff', 'woff2', 'ttf', 'eot', 'ico'];
+
+if (in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), $assetExtensions, true)) {
+    http_response_code(404);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "404 Not Found: {$path}\n";
+
+    return true;
+}
+
+// Any other unknown path is a client-side route: hand back the shell and let
+// Ext's hash router deal with it.
 require $root . '/index.html';
 
 return true;

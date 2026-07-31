@@ -1,0 +1,158 @@
+# Stayio — Hospitality Management System
+
+ExtJS 7.7 (Classic) · PHP 8.4 · MySQL 8.4
+
+Property management for CHAK Guest House: rooms, reservations, folios, F&B point
+of sale, kitchen display, housekeeping, inventory and night audit.
+
+---
+
+## Running it locally
+
+Everything below assumes WSL2 with PHP 8.4 and MySQL 8.4, which is how this
+machine is set up.
+
+### 1. Database
+
+```bash
+STAYIO_ADMIN_PASS='<mysql-admin-password>' sh tools/db-setup.sh
+```
+
+Creates the `stayio` database, imports [sql/01_schema.sql](sql/01_schema.sql)
+then [sql/02_seed.sql](sql/02_seed.sql), creates the `stayio` application
+account, and verifies it can connect. Re-running drops and rebuilds, so it is
+safe to use to get back to a known state.
+
+Override any of `STAYIO_ADMIN_USER`, `STAYIO_DB_NAME`, `STAYIO_DB_USER`,
+`STAYIO_DB_PASS` if the defaults do not suit.
+
+### 2. Web server
+
+For development, PHP's built-in server needs no privileges:
+
+```bash
+php -S 0.0.0.0:8973 -t . tools/dev-server.php
+```
+
+Then open <http://127.0.0.1:8973/>.
+
+[tools/dev-server.php](tools/dev-server.php) reproduces the `.htaccess` rewrite
+that the built-in server ignores, and returns a real 404 for missing assets
+rather than the shell — serving `index.html` for a missing `.js` makes
+Ext.Loader report `Unexpected token '<'`, which tells you nothing about the
+actual problem.
+
+> The built-in server is single-threaded, so one open SSE connection blocks
+> every other request. The KDS stream needs Apache or Nginx to be exercised
+> properly — see [tools/serve-setup.sh](tools/serve-setup.sh), which needs root.
+
+### 3. Sign in
+
+Development credentials, seeded by `02_seed.sql`. **Rotate all of these before
+any deployment.**
+
+| Username | Password      | Role                 | Sees |
+| -------- | ------------- | -------------------- | ---- |
+| `admin`  | `Admin@2026`  | System Administrator | Everything |
+| `fdesk`  | `Front@2026`  | Front Desk Agent     | Front Desk, Rooms |
+| `fbmgr`  | `Fb@2026`     | F&B Manager          | POS, Kitchen, Inventory |
+| `chef`   | `Chef@2026`   | Head Chef            | Kitchen, Inventory |
+| `server` | `Server@2026` | F&B Server           | POS |
+| `hk`     | `House@2026`  | Housekeeping Manager | Housekeeping, Rooms |
+| `audit`  | `Audit@2026`  | Night Auditor        | Night Audit, Front Desk |
+
+Terminal PIN sign-in, for POS and kitchen screens: `admin` = `1234`,
+`chef` = `4321`.
+
+The module buttons in the header are built from the signed-in user's
+permissions, so each account sees only what it can actually use.
+
+---
+
+## Layout
+
+```
+api/                 PHP API — no Composer; a PSR-4 autoloader over Stayio\
+  Core/              Router, Request, Response, DB, Model, Controller
+  Http/Controllers/  One per resource
+  Http/Middleware/   JWTAuthenticator
+  Models/            Table gateways; SQL lives here, not in controllers
+  Services/          Business logic — folio posting, room status, kitchen routing
+  Stream/kds.php     SSE endpoint, served directly (not through the router)
+app/                 ExtJS application (Classic toolkit)
+  field/             Custom data field types
+  model/ store/      Data layer
+  util/              Session, Api, Constants, Formatters
+  view/              One folder per module
+sql/                 01_schema.sql, 02_seed.sql — import in that order
+  _archive/          The two original partial drafts, kept for reference
+docs/                Specification; _drafts/ holds unfinished sketches
+tools/               db-setup.sh, dev-server.php, serve-setup.sh
+ext/                 ExtJS SDK (gitignored; staged from ../ext-7.7.0)
+```
+
+### Where the important rules live
+
+- **Money** is `DECIMAL` in MySQL, which PDO returns as a *string* so no float
+  rounding happens in transit. Models declare those fields as
+  `type: 'stayio-decimal'` and convert at the boundary. See
+  [app/field/Decimal.js](app/field/Decimal.js).
+- **The business date** is the property's operating date and is advanced only by
+  the night audit, never by the clock. A charge posted at 01:00 belongs to the
+  previous business date. Read it via `SystemConfig::businessDate()`, not
+  `CURDATE()`.
+- **The folio ledger is append-only.** Corrections are reversing entries; nothing
+  updates or deletes a `folio_transactions` row. That is what makes the night
+  audit trustworthy, and why `folio_balance_view` can detect drift.
+- **Room status is two fields.** `status` answers "can I sell it?" and
+  `housekeeping_status` answers "is it clean?". They move independently — a
+  dirty room is still sellable if housekeeping can reach it before arrival.
+- **Routes require authentication by default.** Only a
+  `$router->group(['auth' => false], …)` block is public, so a route added
+  without thought fails closed. See [api/routes.php](api/routes.php).
+- **Permissions** are JSON arrays on `roles`. `'*'` is superuser; `'folio.*'`
+  covers `folio.post`. The same strings drive `Session#can()` on the client,
+  which only hides controls — the server check is the one that counts.
+
+---
+
+## Building for production
+
+```bash
+sencha app build production
+```
+
+Uses [app.json](app.json). Swap the two `<script>` tags at the foot of
+[index.html](index.html) for the microloader tag noted in the comment there.
+
+Production **must** set these, or `JWTService` refuses to start rather than
+issue forgeable tokens:
+
+| Variable              | Purpose |
+| --------------------- | ------- |
+| `STAYIO_ENV`          | Set to `production` |
+| `STAYIO_JWT_SECRET`   | Unique signing secret |
+| `STAYIO_DB_HOST/NAME/USER/PASS` | Database connection |
+| `STAYIO_BASE_PATH`    | Only if served from a subdirectory |
+
+Avoid `#` in any password that reaches a MySQL option file — the parser treats
+it as a comment and silently truncates the value.
+
+---
+
+## Status
+
+Working and verified end to end:
+
+- Database: 64 tables, 3 views, 4 stored procedures, 2 triggers, seeded
+- Authentication: login, PIN login, refresh rotation, logout, permission checks
+- Rooms: inventory grid, status transitions with guards, audit trail
+
+Built but not yet wired to a UI: KDS backend (models, state service, SSE
+stream, printer queue), night audit procedures.
+
+Not yet built — the route table in [api/routes.php](api/routes.php) declares the
+full API surface, and endpoints whose controllers are still missing will return
+500 until they are written: reservations, folios, F&B ordering, housekeeping,
+inventory, purchase orders, night audit endpoints, admin. Events, laundry, OTA
+and ITIMS have schema and partial services but no controllers.

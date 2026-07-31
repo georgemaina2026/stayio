@@ -58,12 +58,44 @@ Ext.define('Stayio.util.Formatters', {
     },
 
     /**
-     * SNAKE_CASE constant -> Title Case label.
+     * Labels that title-casing gets wrong.
+     *
+     * Acronyms and initialisms in the schema's ENUMs would otherwise render as
+     * "Ooo", "Vip" and "F&b". Anything absent here falls through to humanize().
+     */
+    LABELS: {
+        OOO: 'Out of Order',
+        VIP: 'VIP',
+        OTA: 'OTA',
+        'F&B': 'F&B',
+        NO_SHOW: 'No Show',
+        VACANT_CLEAN: 'Vacant Clean',
+        VACANT_DIRTY: 'Vacant Dirty',
+        CHECKED_IN: 'Checked In',
+        CHECKED_OUT: 'Checked Out',
+        ROOM_SERVICE: 'Room Service',
+        DINE_IN: 'Dine In',
+        MOBILE_MONEY: 'Mobile Money',
+        BANK_TRANSFER: 'Bank Transfer',
+        ROOM_CHARGE: 'Room Charge',
+        FRONT_OFFICE: 'Front Office'
+    },
+
+    /**
+     * SNAKE_CASE constant -> Title Case label, with acronyms preserved.
      */
     humanize: function (v) {
         if (!v) {
             return '';
         }
+
+        var key = String(v).toUpperCase(),
+            override = Stayio.util.Formatters.LABELS[key];
+
+        if (override) {
+            return override;
+        }
+
         return String(v).toLowerCase().split('_').map(function (word) {
             return Ext.String.capitalize(word);
         }).join(' ');

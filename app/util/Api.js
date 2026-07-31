@@ -14,6 +14,11 @@
 Ext.define('Stayio.util.Api', {
     singleton: true,
 
+    // Observable so the shell can listen for 'sessionexpired'. Declared here
+    // rather than applied afterwards with Ext.mixin.Observable.mixin(), which
+    // takes (name, class) and throws when handed a single argument.
+    mixins: ['Ext.mixin.Observable'],
+
     requires: ['Stayio.util.Session'],
 
     alternateClassName: ['Stayio.Api'],
@@ -35,6 +40,10 @@ Ext.define('Stayio.util.Api', {
         }
 
         me.initialised = true;
+
+        // Singletons are instantiated by Ext without arguments, so the mixin's
+        // constructor has to be invoked explicitly before fireEvent works.
+        me.mixins.observable.constructor.call(me);
 
         Ext.Ajax.setDefaultHeaders({
             Accept: 'application/json',
@@ -335,8 +344,4 @@ Ext.define('Stayio.util.Api', {
 
         return response.statusText || 'Request failed.';
     }
-}, function (Api) {
-    // Observable is mixed in after definition so fireEvent is available for the
-    // 'sessionexpired' notification without declaring a full config block.
-    Ext.mixin.Observable.mixin(Api);
 });
