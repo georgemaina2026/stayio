@@ -34,6 +34,34 @@ chmod 600 "$CNF"
 printf '[client]\nuser="%s"\npassword="%s"\n' "$ADMIN_USER" "$ADMIN_PASS" > "$CNF"
 trap 'rm -f "$CNF"' EXIT INT TERM
 
+# Refuse to destroy a database that already holds data.
+#
+# This script used to DROP DATABASE unconditionally, which will silently discard
+# someone else's work if they happened to create the database first. It now looks
+# before overwriting and requires STAYIO_FORCE_DROP=1 to proceed.
+EXISTING=$(mysql --defaults-extra-file="$CNF" -N -e \
+    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$DB_NAME';" 2>/dev/null || echo 0)
+
+if [ "${EXISTING:-0}" -gt 0 ]; then
+    ROWS=$(mysql --defaults-extra-file="$CNF" -N "$DB_NAME" -e \
+        "SELECT COALESCE(SUM(table_rows), 0) FROM information_schema.tables
+          WHERE table_schema = '$DB_NAME';" 2>/dev/null || echo 0)
+
+    echo "!!  Database '$DB_NAME' already exists: $EXISTING tables, roughly $ROWS rows."
+
+    if [ "${STAYIO_FORCE_DROP:-0}" != "1" ]; then
+        echo "!!  Refusing to drop it. Nothing has been changed."
+        echo "!!"
+        echo "!!  To replace it, back it up first:"
+        echo "!!      mysqldump -u<admin> -p <$DB_NAME> > $DB_NAME-backup.sql"
+        echo "!!  then re-run with:"
+        echo "!!      STAYIO_FORCE_DROP=1 STAYIO_ADMIN_PASS=... sh tools/db-setup.sh"
+        exit 1
+    fi
+
+    echo "!!  STAYIO_FORCE_DROP=1 was set — dropping and rebuilding."
+fi
+
 echo "==> Creating database '$DB_NAME' and user '$DB_USER'"
 mysql --defaults-extra-file="$CNF" <<SQL
 DROP DATABASE IF EXISTS \`$DB_NAME\`;
