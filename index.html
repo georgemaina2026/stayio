@@ -17,6 +17,15 @@
     -->
 
     <link rel="stylesheet" href="ext/build/classic/theme-triton/resources/theme-triton-all-debug.css">
+
+    <!--
+        Protech POS subsystem styling. Loaded before the Stayio brand layer so
+        that where the two disagree Stayio wins; the POS rules are all
+        .pos-prefixed, so in practice they only affect POS views.
+    -->
+    <link rel="stylesheet" href="pos/resources/css/fa.css">
+    <link rel="stylesheet" href="pos/resources/css/pos.css">
+
     <!-- Brand layer. Must load after the Sencha theme so its rules win. -->
     <link rel="stylesheet" href="resources/css/stayio-theme.css">
 
@@ -115,9 +124,22 @@
     Ext.Loader.setConfig({
         enabled: true,
         disableCaching: true,
-        paths: { Stayio: 'app' }
+        paths: {
+            Stayio: 'app',
+            // The Protech POS subsystem keeps its own namespace and its own
+            // PHP/mysqli backend under pos/api. Registering the path here is
+            // all that is needed for Stayio to open its views on demand.
+            ProtechPos: 'pos/app'
+        }
     });
+
+    // The POS dashboard draws with Chart.js. Loaded from the POS's own local
+    // copy rather than a CDN, matching how it ships standalone.
+    Ext.ariaWarn = Ext.emptyFn;
 </script>
+<!-- Chart.js, for the POS dashboard's charts. Local copy, no CDN. -->
+<script src="pos/resources/chart.umd.min.js"></script>
+
 <script src="app.js"></script>
 
 </body>

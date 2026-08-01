@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6C2BD9"/>
+      <stop offset=".55" stop-color="#2575FC"/>
+      <stop offset="1" stop-color="#14B8A6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="900" fill="url(#bg)"/>
+  <circle cx="680" cy="120" r="220" fill="#ffffff" opacity=".07"/>
+  <circle cx="60" cy="780" r="260" fill="#ffffff" opacity=".06"/>
+  <text x="400" y="430" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="44" font-weight="800" fill="#ffffff">Protech POS</text>
+  <text x="400" y="475" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="18" fill="#E9E4FB">Bars · Restaurants · Butchery</text>
+</svg>

@@ -117,9 +117,11 @@ Ext.define('Stayio.view.main.Main', {
             view: 'Stayio.view.rooms.RoomGrid', built: true
         },
         {
+            // The Protech POS subsystem, mounted whole: till, orders, credit
+            // customers, products, stock, purchases, suppliers, cashbook,
+            // accounting, reports, sales dashboard and POS admin.
             route: 'pos', text: 'POS', permission: 'pos.order',
-            view: 'Stayio.view.pos.POSViewport', built: false,
-            note: 'Point of sale is not wired up yet.'
+            view: 'Stayio.view.pos.PosWorkspace', built: true
         },
         {
             route: 'kds', text: 'Kitchen', permission: 'kds.view',

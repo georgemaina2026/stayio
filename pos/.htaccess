@@ -1,0 +1,35 @@
+# Protech POS subsystem — deny direct access to everything that is not an
+# endpoint.
+#
+# api/ contains the request handlers and must stay reachable. These directories
+# must not: classes/ is vendored library code, sql/ holds a schema dump, and
+# api/config and api/logs hold M-Pesa credentials and query logs.
+#
+# Requires AllowOverride All on the containing directory.
+
+<IfModule mod_authz_core.c>
+    <DirectoryMatch "^.*/(classes|sql)/">
+        Require all denied
+    </DirectoryMatch>
+    <DirectoryMatch "^.*/api/(config|logs)/">
+        Require all denied
+    </DirectoryMatch>
+</IfModule>
+
+# Fallback for servers without mod_authz_core.
+<IfModule !mod_authz_core.c>
+    <FilesMatch "\.(sql|log|ini)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</IfModule>
+
+# The upstream docs describe the standalone deployment and are not part of the
+# running application.
+<FilesMatch "^UPSTREAM-.*\.md$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+Options -Indexes
