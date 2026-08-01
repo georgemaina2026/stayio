@@ -15,3 +15,8 @@ tools/*.local.sh
 
 # ExtJS SDK is staged from ../ext-7.7.0 by hand; see README.
 ext/
+
+# POS M-Pesa Daraja credentials. Real values must never be committed;
+# copy pos/api/config/mpesa.php.example and fill it in per environment.
+pos/api/config/mpesa.php
+pos/api/logs/
