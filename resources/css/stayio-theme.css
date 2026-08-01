@@ -247,6 +247,65 @@
     font-weight: 700;
 }
 
+/* --- Front desk & folio -------------------------------------------------- */
+
+.stayio-statbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--stayio-border);
+}
+
+.stayio-folio-header {
+    background: var(--stayio-canvas);
+    border-bottom: 2px solid var(--stayio-orange);
+}
+
+/* Folio summary: label above value, wrapping to as many columns as fit. */
+.stayio-folio-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+}
+
+.stayio-folio-grid > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 110px;
+}
+
+.stayio-folio-grid span {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--stayio-muted);
+}
+
+.stayio-folio-grid b {
+    font-size: 14px;
+    color: var(--stayio-navy);
+}
+
+/* A reversal and the entry it cancels both stay on the bill. Greying the pair
+   keeps them from reading as live activity while leaving them auditable. */
+.stayio-row-reversed .x-grid-cell-inner {
+    color: var(--stayio-muted) !important;
+    font-style: italic;
+}
+
+.stayio-pay-due {
+    background: var(--stayio-orange-soft);
+    border-radius: 4px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--stayio-text);
+}
+
+.stayio-pay-due b {
+    color: var(--stayio-navy);
+    font-size: 15px;
+}
+
 /* --- Unavailable module placeholder ------------------------------------- */
 
 .stayio-placeholder {

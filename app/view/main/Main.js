@@ -108,9 +108,7 @@ Ext.define('Stayio.view.main.Main', {
     modules: [
         {
             route: 'frontdesk', text: 'Front Desk', permission: 'reservation.view',
-            view: 'Stayio.view.frontdesk.FrontDeskPanel', built: false,
-            note: 'Arrivals, departures and the in-house list need the reservations '
-                + 'API, which is the next thing being built.'
+            view: 'Stayio.view.frontdesk.FrontDeskPanel', built: true
         },
         {
             route: 'rooms', text: 'Rooms', permission: 'room.view',

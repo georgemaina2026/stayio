@@ -85,6 +85,7 @@ $router->put('/api/guests/{id}', 'GuestController@update', 'guest.manage');
 
 $router->get('/api/reservations', 'ReservationController@index', 'reservation.view');
 $router->get('/api/reservations/{id}', 'ReservationController@show', 'reservation.view');
+$router->get('/api/reservations/{id}/assignable', 'ReservationController@assignable', 'reservation.view');
 $router->post('/api/reservations', 'ReservationController@store', 'reservation.create');
 $router->put('/api/reservations/{id}', 'ReservationController@update', 'reservation.update');
 $router->put('/api/reservations/{id}/assign', 'ReservationController@assignRoom', 'reservation.update');
