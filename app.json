@@ -28,8 +28,15 @@
         "${app.dir}/app"
     ],
 
+    /*
+     * Overrides live under app/overrides so the class name
+     * Stayio.overrides.* resolves through the same Loader path as the rest of
+     * the app. A top-level overrides/ folder is auto-included by a Cmd build
+     * but is not loaded in dev mode, which would leave the POS room-charge tab
+     * missing until a build was run.
+     */
     "overrides": [
-        "${app.dir}/overrides"
+        "${app.dir}/app/overrides"
     ],
 
     "fashion": {

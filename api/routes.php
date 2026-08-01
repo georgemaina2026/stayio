@@ -99,6 +99,10 @@ $router->get('/api/frontdesk/summary', 'ReservationController@summary', 'reserva
 // Folios & payments
 // ---------------------------------------------------------------------------
 
+// Guests in house with an open folio. Declared before /api/folios/{id} so the
+// literal path is matched first — otherwise 'in-house' is captured as an id.
+$router->get('/api/folios/in-house', 'FolioController@inHouse', 'folio.view');
+
 $router->get('/api/folios', 'FolioController@index', 'folio.view');
 $router->get('/api/folios/{id}', 'FolioController@show', 'folio.view');
 $router->get('/api/folios/{id}/transactions', 'FolioController@transactions', 'folio.view');

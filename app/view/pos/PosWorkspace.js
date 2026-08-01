@@ -24,6 +24,9 @@ Ext.define('Stayio.view.pos.PosWorkspace', {
 
     requires: [
         'Stayio.view.pos.PosWorkspaceController',
+        // Adds the ROOM CHARGE tab to the POS payment window. Required here so
+        // the override is loaded with the POS, not left to a production build.
+        'Stayio.overrides.PosRoomCharge',
         'ProtechPos.view.pos.Sale',
         'ProtechPos.view.orders.Orders',
         'ProtechPos.view.customers.Customers',
