@@ -140,8 +140,7 @@ Ext.define('Stayio.view.main.Main', {
         },
         {
             route: 'admin', text: 'Admin', permission: 'user.manage',
-            view: 'Stayio.view.admin.UserManager', built: false,
-            note: 'User and role administration is not built yet.'
+            view: 'Stayio.view.admin.UserManager', built: true
         }
     ]
 });

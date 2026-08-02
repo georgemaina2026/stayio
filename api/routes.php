@@ -208,5 +208,6 @@ $router->post('/api/night-audit/run', 'NightAuditController@run', 'audit.run');
 $router->get('/api/users', 'UserController@index', 'user.manage');
 $router->post('/api/users', 'UserController@store', 'user.manage');
 $router->put('/api/users/{id}', 'UserController@update', 'user.manage');
+$router->post('/api/users/{id}/revoke-sessions', 'UserController@revokeSessions', 'user.manage');
 $router->get('/api/roles', 'UserController@roles', 'user.manage');
 $router->get('/api/audit-logs', 'AuditLogController@index', 'audit.view');
