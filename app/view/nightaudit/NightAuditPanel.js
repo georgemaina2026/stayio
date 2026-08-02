@@ -1,101 +1,82 @@
+/**
+ * Night audit — end of day.
+ *
+ * Deliberately a two-stage screen. The auditor sees what would block the close
+ * and what the night's figures look like, and only then commits. Closing a
+ * business date posts revenue to every in-house folio and cannot be undone
+ * from the UI, so a single unguarded button would be the wrong shape.
+ *
+ * Rewritten: the previous version bound to a 'nightaudit' controller and
+ * viewModel that were never written, so the panel could not be instantiated.
+ */
 Ext.define('Stayio.view.nightaudit.NightAuditPanel', {
     extend: 'Ext.panel.Panel',
     xtype: 'night-audit-panel',
-    
+
+    requires: [
+        'Stayio.view.nightaudit.NightAuditController',
+        'Stayio.util.Formatters'
+    ],
+
     controller: 'nightaudit',
-    viewModel: 'nightaudit',
-    
-    layout: 'vbox',
-    cls: 'night-audit-panel',
-    
-    items: [{
-        xtype: 'container',
-        layout: 'hbox',
-        items: [{
-            xtype: 'component',
-            cls: 'business-date',
-            bind: { html: 'Business Date: <b>{businessDate}</b>' }
+
+    layout: 'border',
+    bodyPadding: 0,
+
+    initComponent: function () {
+        // Built per instance: Ext consumes toolbar configs in place, and a
+        // class-level array is shared across every instance.
+        this.dockedItems = [{
+            xtype: 'toolbar',
+            dock: 'top',
+            items: [
+                { xtype: 'component', itemId: 'auditTitle', cls: 'stayio-section-title',
+                  html: 'Night Audit' },
+                '->',
+                { text: 'Re-check', iconCls: 'x-fa fa-list-check', handler: 'onPreflight' },
+                { text: 'Close the day', itemId: 'runBtn', cls: 'stayio-btn-primary',
+                  iconCls: 'x-fa fa-moon', disabled: true, handler: 'onRun' }
+            ]
+        }];
+
+        this.items = [{
+            region: 'north',
+            xtype: 'container',
+            itemId: 'preflightPanel',
+            padding: 12,
+            html: '<span class="stayio-muted">Running pre-flight checks…</span>'
         }, {
-            xtype: 'button',
-            text: 'Run Night Audit',
-            scale: 'large',
-            ui: 'action',
-            handler: 'onRunAudit',
-            bind: { disabled: '{isRunning}' }
-        }]
-    }, {
-        xtype: 'container',
-        layout: 'hbox',
-        defaults: { xtype: 'panel', flex: 1, margin: 10, bodyPadding: 15 },
-        items: [{
-            title: 'Pre-Flight Checks',
-            items: [{
-                xtype: 'list',
-                bind: '{preCheckResults}',
-                itemTpl: [
-                    '<div class="check-item {status}">',
-                    '   <span class="check-icon">{status === "PASS" ? "✓" : "✗"}</span>',
-                    '   <span class="check-name">{name}</span>',
-                    '   <span class="check-detail">{detail}</span>',
-                    '</div>'
-                ]
-            }]
+            region: 'center',
+            xtype: 'container',
+            itemId: 'snapshotPanel',
+            scrollable: 'y',
+            padding: 12
         }, {
-            title: 'Posting Summary',
-            items: [{
-                xtype: 'component',
-                bind: {
-                    html: '<div class="stat-big">{roomCharges.posted}</div>' +
-                          '<div class="stat-label">Room Charges Posted</div>' +
-                          '<div class="stat-big">${roomCharges.revenue}</div>' +
-                          '<div class="stat-label">Room Revenue</div>'
-                }
-            }]
-        }]
-    }, {
-        xtype: 'grid',
-        title: 'Audit History',
-        flex: 1,
-        bind: '{auditHistory}',
-        columns: [
-            { text: 'Run Date', dataIndex: 'run_date', width: 150, formatter: 'date("Y-m-d H:i")' },
-            { text: 'Business Date', dataIndex: 'business_date', width: 120 },
-            { text: 'Run By', dataIndex: 'runner_name', width: 150 },
-            { text: 'Status', dataIndex: 'status', width: 100, renderer: function(v) {
-                return v === 'COMPLETED' ? '<span style="color:green">✓</span> Completed' : '<span style="color:red">✗</span> Failed';
-            }},
-            { text: 'Details', dataIndex: 'results_json', flex: 1, renderer: function(v) {
-                var data = JSON.parse(v);
-                return 'Rooms: ' + (data.room_charges?.posted || 0) + ', No-shows: ' + (data.no_shows || 0);
-            }}
-        ]
-    }],
-    
-    onRunAudit: function() {
-        var me = this;
-        Ext.Msg.confirm('Confirm', 'Run night audit for ' + me.getViewModel().get('businessDate') + '?', function(btn) {
-            if (btn !== 'yes') return;
-            
-            me.mask('Running Night Audit...');
-            me.getViewModel().set('isRunning', true);
-            
-            Ext.Ajax.request({
-                url: '/api/night-audit/run',
-                method: 'POST',
-                timeout: 120000,
-                success: function(response) {
-                    var result = Ext.decode(response.responseText);
-                    Ext.Msg.alert('Success', 'Night audit completed. Revenue: $' + result.room_charges.revenue);
-                    me.getViewModel().getStore('auditHistory').reload();
-                },
-                failure: function(response) {
-                    Ext.Msg.alert('Error', Ext.decode(response.responseText).error);
-                },
-                callback: function() {
-                    me.unmask();
-                    me.getViewModel().set('isRunning', false);
-                }
-            });
-        });
+            region: 'south',
+            xtype: 'grid',
+            itemId: 'historyGrid',
+            title: 'Previous runs',
+            height: 200,
+            split: true,
+            collapsible: true,
+            cls: 'stayio-grid-header',
+            store: {
+                fields: ['id', 'run_date', 'business_date', 'new_business_date',
+                         'status', 'run_by_name', 'error_message'],
+                data: []
+            },
+            columns: [
+                { text: 'Run at', dataIndex: 'run_date', width: 150 },
+                { text: 'Closed', dataIndex: 'business_date', width: 110 },
+                { text: 'Opened', dataIndex: 'new_business_date', width: 110 },
+                { text: 'By', dataIndex: 'run_by_name', flex: 1 },
+                { text: 'Status', dataIndex: 'status', width: 110, align: 'center',
+                  renderer: 'renderStatus' },
+                { text: 'Error', dataIndex: 'error_message', flex: 2,
+                  renderer: Ext.String.htmlEncode }
+            ]
+        }];
+
+        this.callParent(arguments);
     }
 });

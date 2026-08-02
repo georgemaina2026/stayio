@@ -136,8 +136,7 @@ Ext.define('Stayio.view.main.Main', {
         },
         {
             route: 'nightaudit', text: 'Night Audit', permission: 'audit.view',
-            view: 'Stayio.view.nightaudit.NightAuditPanel', built: false,
-            note: 'The night audit procedures exist in the database, but the screen that runs them is not built yet.'
+            view: 'Stayio.view.nightaudit.NightAuditPanel', built: true
         },
         {
             route: 'admin', text: 'Admin', permission: 'user.manage',

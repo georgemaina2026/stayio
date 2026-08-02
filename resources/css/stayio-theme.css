@@ -306,6 +306,79 @@
     font-size: 15px;
 }
 
+/* --- Night audit --------------------------------------------------------- */
+
+.na-ok {
+    background: #E9F5EE;
+    border-left: 3px solid var(--stayio-success);
+    padding: 10px 14px;
+    border-radius: 4px;
+    color: #1E5B37;
+}
+
+.na-blocked {
+    background: #FDF0DE;
+    border-left: 3px solid var(--stayio-warning);
+    padding: 10px 14px;
+    border-radius: 4px;
+    color: #7A4A08;
+}
+
+.na-blocked ul { margin: 8px 0 6px 18px; }
+
+.na-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.na-card {
+    flex: 1 1 180px;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    border: 1px solid var(--stayio-border);
+    border-top: 3px solid var(--stayio-navy);
+    border-radius: 6px;
+    padding: 12px 14px;
+}
+
+.na-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--stayio-muted);
+}
+
+.na-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--stayio-navy);
+    font-variant-numeric: tabular-nums;
+    margin: 2px 0;
+}
+
+.na-sub { font-size: 11px; color: var(--stayio-muted); }
+
+.na-table {
+    width: 100%;
+    max-width: 520px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.na-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--stayio-border);
+}
+
+.na-table td.na-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
 /* --- Unavailable module placeholder ------------------------------------- */
 
 .stayio-placeholder {
