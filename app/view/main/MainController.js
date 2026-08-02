@@ -250,6 +250,7 @@ Ext.define('Stayio.view.main.MainController', {
         }
 
         me.loadedModules = me.loadedModules || {};
+        me.loadingModules = me.loadingModules || {};
         me.syncNavigationState(route);
         me.activeRoute = route;
 
@@ -257,6 +258,17 @@ Ext.define('Stayio.view.main.MainController', {
             host.setActiveItem(me.loadedModules[route]);
             return;
         }
+
+        // A second request for a module already being loaded must not build it
+        // twice. The first instance would be orphaned and the second, handed
+        // configs the first had already consumed, fails to construct — which
+        // showed up as a working board with a "failed to load" panel sitting
+        // on top of it.
+        if (me.loadingModules[route]) {
+            return;
+        }
+
+        me.loadingModules[route] = true;
 
         // Unbuilt modules short-circuit. Handing an absent class to Ext.Loader
         // would hang: a 404 produces no callback at all, because Ext.require's
@@ -275,18 +287,18 @@ Ext.define('Stayio.view.main.MainController', {
 
         host.mask('Loading ' + module.text + '…');
 
-        // Ext.require rather than a static dependency, so opening Front Desk
-        // does not also download the POS and kitchen modules.
-        Ext.require(module.view, function () {
-            me.clearLoadGuard();
-            host.unmask();
-            me.instantiateModule(host, module);
-        });
+        // The guard is armed BEFORE Ext.require, not after.
+        //
+        // Ext.Loader can resolve synchronously, in which case the callback runs
+        // immediately — and if the guard were assigned afterwards, the
+        // callback's clearLoadGuard() would have nothing to cancel and the
+        // guard would then fire regardless, dropping a "could not be loaded"
+        // placeholder on top of a module that had loaded perfectly well.
+        me.loadGuards = me.loadGuards || {};
+        me.loadGuards[route] = Ext.defer(function () {
+            delete me.loadGuards[route];
+            delete me.loadingModules[route];
 
-        // Safety net. Ext.Loader has no failure callback, so if the class has
-        // not appeared shortly the mask is cleared and the reason shown, rather
-        // than leaving a spinner over a dead panel.
-        me.loadGuard = Ext.defer(function () {
             if (Ext.ClassManager.get(module.view)) {
                 return;
             }
@@ -296,20 +308,62 @@ Ext.define('Stayio.view.main.MainController', {
                 'This module could not be loaded. Its view class '
                 + module.view + ' was not found.');
         }, 8000);
+
+        // Ext.require rather than a static dependency, so opening Front Desk
+        // does not also download the POS and kitchen modules.
+        //
+        // The callback re-checks activeRoute before showing anything. Loading
+        // is asynchronous, so a user who clicks Housekeeping while the landing
+        // module is still fetching would otherwise have it yanked back the
+        // moment that first request completed.
+        Ext.require(module.view, function () {
+            me.clearLoadGuard(route);
+            delete me.loadingModules[route];
+            host.unmask();
+
+            if (me.activeRoute !== route) {
+                // Superseded. Build it so it is cached for next time, but leave
+                // whatever the user actually asked for on screen.
+                me.instantiateModule(host, module, true);
+                return;
+            }
+
+            me.instantiateModule(host, module);
+        });
     },
 
-    clearLoadGuard: function () {
-        if (this.loadGuard) {
-            Ext.undefer(this.loadGuard);
-            this.loadGuard = null;
+    /**
+     * Cancel one route's guard. Keyed by route because a single shared handle
+     * is overwritten the moment a second module starts loading, leaving the
+     * first timer running with no way to stop it.
+     */
+    clearLoadGuard: function (route) {
+        if (this.loadGuards && this.loadGuards[route]) {
+            Ext.undefer(this.loadGuards[route]);
+            delete this.loadGuards[route];
         }
     },
 
     /**
      * Create a module's view and show it.
+     *
+     * @param {Boolean} [background] Build and cache without bringing it to the
+     * front, for a load that was superseded by a later navigation.
      */
-    instantiateModule: function (host, module) {
+    instantiateModule: function (host, module, background) {
         var instance;
+
+        // Already built. A second call would orphan the first instance and then
+        // fail constructing the second, because Ext consumes parts of a config
+        // during instantiation — which surfaced as a working board with a
+        // "failed to load" panel stacked on top of it.
+        if (this.loadedModules && this.loadedModules[module.route]) {
+            if (!background) {
+                host.setActiveItem(this.loadedModules[module.route]);
+            }
+
+            return;
+        }
 
         try {
             instance = host.add({
@@ -318,13 +372,28 @@ Ext.define('Stayio.view.main.MainController', {
                 items: [{ xclass: module.view }]
             });
         } catch (e) {
-            this.showModulePlaceholder(host, module,
-                'This module failed to load: ' + (e.message || e));
+            // Logged as well as shown: the placeholder gives the user a
+            // sentence, but swallowing the stack makes a broken view very hard
+            // to diagnose.
+            Ext.log({ level: 'error', msg: 'Module ' + module.route + ' failed', dump: e });
+
+            if (window.__stayioErrors) {
+                window.__stayioErrors.push('module ' + module.route + ': ' + (e.message || e));
+            }
+
+            if (!background) {
+                this.showModulePlaceholder(host, module,
+                    'This module failed to load: ' + (e.message || e));
+            }
+
             return;
         }
 
         this.loadedModules[module.route] = instance;
-        host.setActiveItem(instance);
+
+        if (!background) {
+            host.setActiveItem(instance);
+        }
     },
 
     /**

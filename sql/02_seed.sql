@@ -562,7 +562,13 @@ INSERT INTO stock_levels (item_id, location_id, qty_on_hand, last_counted) VALUE
 (1,  2, 25.00, CURDATE()), (3,  2, 30.00, CURDATE()), (5,  2, 14.00, CURDATE()),
 (6,  2, 40.00, CURDATE()), (9,  2, 18.00, CURDATE()), (13, 2, 90.00, CURDATE()),
 (25, 5, 60.00, CURDATE()), (26, 5, 80.00, CURDATE()), (28, 5,120.00, CURDATE()),
-(30, 5, 96.00, CURDATE()), (31, 6, 12.00, CURDATE());
+(30, 5, 96.00, CURDATE()), (31, 6, 12.00, CURDATE()),
+-- Minibar par held at Housekeeping. Without these rows the minibar posting
+-- decrements a stock level that does not exist, so the drinks are charged to
+-- the guest but never leave the books.
+(14, 5, 24.00, CURDATE()), (16, 5, 12.00, CURDATE()), (17, 5, 12.00, CURDATE()),
+(21, 5, 36.00, CURDATE()), (22, 5, 48.00, CURDATE()),
+(18, 5,  6.00, CURDATE()), (19, 5,  6.00, CURDATE());
 
 INSERT INTO vendors (id, name, contact_person, phone, email, payment_terms, kra_pin) VALUES
 (1, 'Nairobi Fresh Produce Ltd', 'Alice Muthoni', '+254 722 114 550', 'sales@nairobifresh.co.ke', '30 days', 'P051234567A'),

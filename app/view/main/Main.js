@@ -127,8 +127,7 @@ Ext.define('Stayio.view.main.Main', {
         },
         {
             route: 'housekeeping', text: 'Housekeeping', permission: 'housekeeping.view',
-            view: 'Stayio.view.housekeeping.TaskBoard', built: false,
-            note: 'Housekeeping task board is not built yet.'
+            view: 'Stayio.view.housekeeping.TaskBoard', built: true
         },
         {
             route: 'inventory', text: 'Inventory', permission: 'inventory.view',

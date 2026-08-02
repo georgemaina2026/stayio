@@ -165,8 +165,14 @@ $router->put('/api/kds/alerts/{id}/acknowledge', 'KDSController@acknowledgeAlert
 // Housekeeping
 // ---------------------------------------------------------------------------
 
+// Literal paths first, so 'attendants' is not captured as a task id.
+$router->get('/api/housekeeping/attendants', 'HousekeepingController@attendants', 'housekeeping.view');
+$router->get('/api/housekeeping/productivity', 'HousekeepingController@productivity', 'housekeeping.view');
+$router->get('/api/housekeeping/minibar-items', 'HousekeepingController@minibarItems', 'minibar.post');
+
 $router->get('/api/housekeeping/tasks', 'HousekeepingController@index', 'housekeeping.view');
 $router->post('/api/housekeeping/tasks', 'HousekeepingController@store', 'housekeeping.manage');
+$router->put('/api/housekeeping/tasks/{id}/assign', 'HousekeepingController@assign', 'housekeeping.assign');
 $router->put('/api/housekeeping/tasks/{id}/start', 'HousekeepingController@start', 'housekeeping.task');
 $router->put('/api/housekeeping/tasks/{id}/complete', 'HousekeepingController@complete', 'housekeeping.task');
 $router->put('/api/housekeeping/tasks/{id}/verify', 'HousekeepingController@verify', 'housekeeping.verify');
