@@ -43,4 +43,32 @@ final class KDSStation extends Model
             'avg_prep_time' => null,
         ];
     }
+
+    /**
+     * Active stations with their live load, for the station picker.
+     *
+     * EXPO is included: the pass is a station in the UI even though it owns no
+     * items of its own, because that is where a whole order is judged ready.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function withLoad(): array
+    {
+        return DB::select(
+            "SELECT s.*,
+                    (SELECT COUNT(*) FROM kds_tickets t
+                      WHERE t.station_id = s.id
+                        AND t.status IN ('NEW','PREPARING','READY')) AS active_tickets,
+                    (SELECT COUNT(*) FROM kds_tickets t
+                      WHERE t.station_id = s.id AND t.status = 'NEW') AS new_tickets,
+                    (SELECT COUNT(*) FROM kds_tickets t
+                      WHERE t.station_id = s.id
+                        AND t.status IN ('NEW','PREPARING')
+                        AND TIMESTAMPDIFF(MINUTE, t.created_at, NOW()) >= s.critical_minutes
+                    ) AS overdue_tickets
+               FROM kds_stations s
+              WHERE s.is_active = 1
+              ORDER BY s.display_order, s.name"
+        );
+    }
 }

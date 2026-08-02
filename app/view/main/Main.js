@@ -123,8 +123,7 @@ Ext.define('Stayio.view.main.Main', {
         },
         {
             route: 'kds', text: 'Kitchen', permission: 'kds.view',
-            view: 'Stayio.view.kds.KDSViewport', built: false,
-            note: 'The kitchen display API is complete, but its screen is not connected yet.'
+            view: 'Stayio.view.kds.KdsBoard', built: true
         },
         {
             route: 'housekeeping', text: 'Housekeeping', permission: 'housekeeping.view',

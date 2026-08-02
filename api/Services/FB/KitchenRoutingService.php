@@ -19,6 +19,11 @@ use Stayio\Models\KDS\KDSTicketItem;
  */
 final class KitchenRoutingService
 {
+    public function __construct(
+        private readonly AllergyDetectionService $allergies = new AllergyDetectionService(),
+    ) {
+    }
+
     /**
      * @return array<int, array<string, mixed>> The tickets created.
      */
@@ -42,7 +47,14 @@ final class KitchenRoutingService
             }
 
             $byStation = $this->groupByStation($lines);
-            $priority  = $this->priorityFor($order);
+
+            // Scanned across the order's lines, because that is where
+            // instructions are captured. An allergy on any one item escalates
+            // every ticket for the order: the hot line must know even if the
+            // flagged dish is the cold line's, since cross-contamination is the
+            // actual risk.
+            $allergy  = $this->allergies->scanOrder($lines);
+            $priority = $this->priorityFor($order, $allergy['has_allergy']);
             $room      = FBOrder::roomNumber($order['room_id'] === null ? null : (int) $order['room_id']);
 
             $tickets = [];
@@ -72,6 +84,12 @@ final class KitchenRoutingService
                         'course'               => $this->courseFor($item),
                         'status'               => 'PENDING',
                     ]);
+                }
+
+                // Raised per ticket so each station's screen shows the warning
+                // and each has to acknowledge it independently.
+                if ($allergy['has_allergy']) {
+                    $this->allergies->raise($ticketId, $allergy['matches']);
                 }
 
                 KDSAuditLog::record($ticketId, 'CREATED', $actor, null, 'NEW');
@@ -124,12 +142,16 @@ final class KitchenRoutingService
 
     /**
      * Allergy notes outrank everything; room service is time-critical.
+     *
+     * The allergy decision is passed in rather than recomputed here: it comes
+     * from AllergyDetectionService scanning the order's line-level
+     * instructions. The previous version looked for the substring 'allerg' in
+     * `$order['special_requests']`, a column fb_orders does not have, so it
+     * never once returned ALLERGY.
      */
-    private function priorityFor(array $order): string
+    private function priorityFor(array $order, bool $hasAllergy = false): string
     {
-        $notes = strtolower((string) ($order['special_requests'] ?? ''));
-
-        if ($notes !== '' && str_contains($notes, 'allerg')) {
+        if ($hasAllergy) {
             return 'ALLERGY';
         }
 

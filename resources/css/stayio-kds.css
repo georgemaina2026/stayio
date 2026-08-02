@@ -1,0 +1,292 @@
+/* ===========================================================================
+   Kitchen Display
+   ---------------------------------------------------------------------------
+   A wall screen, not a back-office grid. Read from three metres away in a hot,
+   bright room and operated with the side of a hand, so: dark ground to cut
+   glare, oversized type, and hit targets far larger than a mouse needs.
+   =========================================================================== */
+
+.kds-board,
+.kds-board .x-panel-body {
+    background: #0F1720;
+}
+
+.kds-toolbar,
+.kds-toolbar.x-toolbar {
+    background: #16202C !important;
+    border-bottom: 2px solid var(--stayio-orange) !important;
+}
+
+.kds-toolbar .x-btn-inner,
+.kds-toolbar .x-form-field {
+    color: #E8EEF4 !important;
+}
+
+.kds-clock {
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #FFFFFF;
+    letter-spacing: 1px;
+}
+
+.kds-stats .kds-stat {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 3px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.kds-stat-new   { background: #7F1D1D; color: #FFE4E4; }
+.kds-stat-prep  { background: #854D0E; color: #FEF3C7; }
+.kds-stat-ready { background: #14532D; color: #DCFCE7; }
+
+/* --- Columns ------------------------------------------------------------- */
+
+.kds-col {
+    background: #0F1720;
+    border-right: 1px solid #1E2A38;
+}
+
+.kds-col .x-panel-header {
+    background: #16202C;
+    border-bottom: 3px solid #1E2A38;
+}
+
+.kds-col .x-panel-header-title-default .x-title-text {
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.kds-col-new  .x-panel-header { border-bottom-color: #DC2626; }
+.kds-col-prep .x-panel-header { border-bottom-color: #F5A03C; }
+.kds-col-ready .x-panel-header { border-bottom-color: #16A34A; }
+
+.kds-col-body { padding: 10px; }
+
+.kds-empty {
+    color: #4B5C6E;
+    text-align: center;
+    padding: 40px 0;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+/* --- Ticket card --------------------------------------------------------- */
+
+.kds-ticket {
+    background: #1B2735;
+    border: 1px solid #2A3A4C;
+    border-left: 6px solid #3B82F6;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    color: #E8EEF4;
+}
+
+/* Past the station's warning threshold, then past critical. The border does
+   the shouting so the card stays readable. */
+.kds-ticket.kds-warning  { border-left-color: #F5A03C; background: #24262B; }
+.kds-ticket.kds-critical { border-left-color: #DC2626; background: #2B1F22; }
+
+.kds-ticket-allergy {
+    border: 2px solid #DC2626;
+    border-left-width: 6px;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, .25);
+}
+
+.kds-ticket-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.kds-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: 1px;
+}
+
+.kds-where {
+    flex: 1;
+    font-size: 14px;
+    color: #9FB3C8;
+}
+
+.kds-elapsed {
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #F5A03C;
+}
+
+.kds-critical .kds-elapsed { color: #FCA5A5; }
+
+.kds-priority {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 3px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.kds-priority-allergy { background: #DC2626; color: #FFFFFF; }
+.kds-priority-rush    { background: #F5A03C; color: #2B1D08; }
+.kds-priority-vip     { background: #7C3AED; color: #FFFFFF; }
+
+/* --- Items --------------------------------------------------------------- */
+
+.kds-items {
+    list-style: none;
+    margin: 0 0 10px;
+    padding: 0;
+}
+
+.kds-item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid #263445;
+    font-size: 17px;
+    line-height: 1.35;
+}
+
+.kds-item:last-child { border-bottom: none; }
+
+.kds-item-ready .kds-name {
+    text-decoration: line-through;
+    color: #6B8299;
+}
+
+.kds-qty {
+    min-width: 30px;
+    height: 26px;
+    line-height: 26px;
+    text-align: center;
+    background: #33475F;
+    border-radius: 4px;
+    font-weight: 800;
+    font-size: 15px;
+    color: #FFFFFF;
+}
+
+.kds-name {
+    flex: 1;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+
+/* Special instructions must never be missable: this is where allergies and
+   "no onions" live. */
+.kds-note {
+    display: block;
+    width: 100%;
+    margin-top: 3px;
+    padding: 4px 8px;
+    background: #422006;
+    border-left: 3px solid #F5A03C;
+    border-radius: 3px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #FDE68A;
+    text-transform: uppercase;
+}
+
+/* --- Actions ------------------------------------------------------------- */
+
+.kds-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.kds-btn {
+    flex: 1;
+    /* Generous, because this is pressed with a knuckle or the side of a hand. */
+    min-height: 46px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.kds-btn-primary { background: #16A34A; color: #FFFFFF; }
+.kds-btn-primary:active { background: #15803D; }
+
+.kds-btn-ghost {
+    flex: 0 0 96px;
+    background: transparent;
+    border: 1px solid #3B4C60;
+    color: #9FB3C8;
+}
+
+.kds-btn-ghost:active { background: #24313F; }
+
+/* --- Allergy banner ------------------------------------------------------ */
+
+.kds-allergy-banner {
+    background: #DC2626;
+    color: #FFFFFF;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    animation: kds-pulse 1.6s ease-in-out infinite;
+}
+
+.kds-allergy-icon { font-size: 18px; margin-right: 6px; }
+
+@keyframes kds-pulse {
+    0%, 100% { background: #DC2626; }
+    50%      { background: #991B1B; }
+}
+
+/* A flashing red bar is precisely the wrong thing to force on someone with
+   photosensitivity; the colour alone still carries the message. */
+@media (prefers-reduced-motion: reduce) {
+    .kds-allergy-banner { animation: none; }
+}
+
+/* --- Expo / the pass ----------------------------------------------------- */
+
+.kds-progress {
+    position: relative;
+    height: 22px;
+    margin-bottom: 10px;
+    background: #263445;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.kds-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #F5A03C, #16A34A);
+    transition: width .3s ease;
+}
+
+.kds-progress span {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    line-height: 22px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #FFFFFF;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+
+.kds-expo-complete {
+    border-left-color: #16A34A;
+    background: #14261B;
+}
