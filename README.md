@@ -142,17 +142,43 @@ it as a comment and silently truncates the value.
 
 ## Status
 
-Working and verified end to end:
+All eight modules work, each verified against the running API and in the
+browser.
 
-- Database: 64 tables, 3 views, 4 stored procedures, 2 triggers, seeded
-- Authentication: login, PIN login, refresh rotation, logout, permission checks
-- Rooms: inventory grid, status transitions with guards, audit trail
+| Module | What it does |
+| ------ | ------------ |
+| **Front Desk** | Bookings, room assignment, check-in/out, day sheet, folios |
+| **Rooms** | Inventory, two-field status with transition guards |
+| **POS** | The Protech POS in full — till, orders, credit customers, products, stock, purchases, suppliers, cashbook, accounting, reports, sales dashboard, POS admin — plus charging a bill to a guest's room |
+| **Kitchen** | Station board, order routing, allergy escalation, expo pass |
+| **Housekeeping** | Task generation, four-step lifecycle with inspection, minibar to folio |
+| **Night Audit** | Pre-flight checks, end-of-day close, run history |
+| **Admin** | Users, roles, credential resets, session control, audit trail |
+| **Auth** | JWT, PIN terminals, single-use refresh rotation, RBAC |
 
-Built but not yet wired to a UI: KDS backend (models, state service, SSE
-stream, printer queue), night audit procedures.
+Optional demo data: `mysql stayio < sql/03_demo_inhouse.sql` puts three guests
+in house so the desk, the ledger and the room-charge flow have something real
+to work against. It is re-runnable and resets cleanly.
 
-Not yet built — the route table in [api/routes.php](api/routes.php) declares the
-full API surface, and endpoints whose controllers are still missing will return
-500 until they are written: reservations, folios, F&B ordering, housekeeping,
-inventory, purchase orders, night audit endpoints, admin. Events, laundry, OTA
-and ITIMS have schema and partial services but no controllers.
+### Not built
+
+Events and banqueting, laundry, OTA channel management and ITIMS all have
+schema, and some have partial services, but no controllers. Their routes are
+**not** registered, so nothing 500s — they simply are not there yet. The draft
+sketches for BEO totals, venue conflicts and deposit schedules are parked in
+`docs/_drafts/`.
+
+Inventory is available through the POS rather than as a Stayio-native module.
+That was deliberate: the POS ships working stock control, purchasing and
+suppliers against `protech_pos`, and duplicating it would create two stock
+ledgers to reconcile.
+
+### Known rough edges
+
+- The KDS board polls every five seconds rather than using the SSE endpoint.
+  PHP's built-in development server is single-threaded, so one held-open SSE
+  connection blocks every other request. Set `useSse: true` on
+  `Stayio.view.kds.KdsBoard` behind Apache or Nginx.
+- The POS keeps its own database and its own mysqli/ADOdb stack. The two halves
+  meet at the folio, over a cross-database query, since both live on the same
+  MySQL server.
