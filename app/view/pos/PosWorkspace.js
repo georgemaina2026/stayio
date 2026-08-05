@@ -29,10 +29,7 @@ Ext.define('Stayio.view.pos.PosWorkspace', {
         'Stayio.overrides.PosRoomCharge',
         'ProtechPos.view.pos.Sale',
         'ProtechPos.view.orders.Orders',
-        'ProtechPos.view.customers.Customers',
         'ProtechPos.view.products.Catalog',
-        'ProtechPos.view.purchases.PurchaseOrders',
-        'ProtechPos.view.suppliers.Suppliers',
         'ProtechPos.view.reports.Reports',
         'ProtechPos.view.dashboard.Home',
         'ProtechPos.view.admin.Admin'
@@ -76,12 +73,14 @@ Ext.define('Stayio.view.pos.PosWorkspace', {
      * this only decides what is offered.
      */
     /*
-     * Stock, Cashbook and Accounting are deliberately absent here.
+     * Stock, Cashbook, Accounting, Purchases, Suppliers and Customers are
+     * deliberately absent here.
      *
      * They were promoted to the main menu so they cover the whole property
      * rather than only the POS. Leaving the POS copies in place would have left
-     * two stock ledgers and two sets of books to reconcile, which is worse than
-     * either on its own.
+     * two stock ledgers, two sets of books, two supplier lists and two customer
+     * lists to reconcile — worse than either on its own. The POS keeps the till
+     * and what belongs to it.
      */
     posTabs: [{
         title: 'Till',
@@ -96,29 +95,11 @@ Ext.define('Stayio.view.pos.PosWorkspace', {
         layout: 'fit',
         items: [{ xtype: 'ordersmain' }]
     }, {
-        title: 'Customers',
-        iconCls: 'x-fa fa-handshake',
-        permission: 'pos.settle',
-        layout: 'fit',
-        items: [{ xtype: 'customerslist' }]
-    }, {
         title: 'Products',
         iconCls: 'x-fa fa-boxes-stacked',
         permission: 'menu.manage',
         layout: 'fit',
         items: [{ xtype: 'productscatalog' }]
-    }, {
-        title: 'Purchases',
-        iconCls: 'x-fa fa-truck-loading',
-        permission: 'purchase.view',
-        layout: 'fit',
-        items: [{ xtype: 'purchaseorders' }]
-    }, {
-        title: 'Suppliers',
-        iconCls: 'x-fa fa-industry',
-        permission: 'purchase.view',
-        layout: 'fit',
-        items: [{ xtype: 'supplierslist' }]
     }, {
         title: 'Reports',
         iconCls: 'x-fa fa-chart-line',

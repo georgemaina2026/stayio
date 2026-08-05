@@ -215,6 +215,30 @@ final class StockService
                 'notes' => $data['notes'] ?? null,
             ]);
 
+            /*
+             * Post the accounting effect.
+             *
+             * Stock leaving the building is when a purchase stops being an asset
+             * and becomes a cost — an issue to the kitchen is food cost, waste is
+             * a stock loss. Without this the ledger would show inventory growing
+             * forever and no cost of sales at all.
+             *
+             * A transfer is skipped inside postStockMovement: moving stock
+             * between two of the property's own locations changes nothing about
+             * what the business holds.
+             *
+             * Deliberately not fatal. A misconfigured chart of accounts must not
+             * stop a storekeeper issuing stock; the movement is recorded either
+             * way and the ledger can be replayed.
+             */
+            try {
+                (new \Stayio\Services\Accounting\PostingService())
+                    ->postStockMovement($movementId, $userId);
+            } catch (\Throwable $e) {
+                error_log('[stayio] GL posting failed for stock movement '
+                    . $movementId . ': ' . $e->getMessage());
+            }
+
             return DB::selectOne(
                 'SELECT m.*, i.name AS item_name, i.sku,
                         fl.name AS from_location, tl.name AS to_location,

@@ -141,9 +141,22 @@ Ext.define('Stayio.view.main.Main', {
         },
         {
             // System-wide books, not POS-only: room revenue, F&B, events,
-            // laundry and settlements all read from folio_transactions.
+            // laundry and settlements all read from folio_transactions, and the
+            // general ledger tracks income and expense across the business.
             route: 'accounting', text: 'Accounting', permission: 'report.financial',
             view: 'Stayio.view.accounting.AccountingPanel', built: true
+        },
+        {
+            // Property-wide purchasing, promoted out of the POS — a hotel buys
+            // linen and amenities as well as bar stock.
+            route: 'purchasing', text: 'Purchasing', permission: 'purchase.view',
+            view: 'Stayio.view.purchasing.PurchasingPanel', built: true
+        },
+        {
+            // The city ledger: corporates, agents and event clients invoiced on
+            // account rather than settling at the desk.
+            route: 'customers', text: 'Customers', permission: 'customer.view',
+            view: 'Stayio.view.customers.CustomersPanel', built: true
         },
         {
             route: 'events', text: 'Events', permission: 'event.view',

@@ -53,11 +53,111 @@ Ext.define('Stayio.view.accounting.AccountingPanel', {
             items: [
                 this.buildDailyTab(),
                 this.buildDepartmentTab(),
-                this.buildLedgerTab()
+                this.buildLedgerTab(),
+                this.buildProfitLossTab(),
+                this.buildTrialBalanceTab(),
+                this.buildJournalsTab()
             ]
         }];
 
         this.callParent(arguments);
+    },
+
+    /**
+     * Profit and loss from the general ledger.
+     *
+     * Distinct from the department report above it: that shows what was charged
+     * to guests, this shows what the business earned and spent. A pallet of
+     * linen appears here and nowhere on a folio.
+     */
+    buildProfitLossTab: function () {
+        return {
+            title: 'Profit & Loss',
+            xtype: 'container',
+            itemId: 'plTab',
+            scrollable: 'y',
+            padding: 14,
+            html: '<div class="stayio-muted">Loading…</div>'
+        };
+    },
+
+    buildTrialBalanceTab: function () {
+        return {
+            title: 'Trial Balance',
+            xtype: 'grid',
+            itemId: 'tbGrid',
+            cls: 'stayio-grid-header',
+            store: {
+                fields: ['id', 'code', 'name', 'account_type', 'normal_balance',
+                         'debit', 'credit', 'balance'],
+                data: []
+            },
+            columns: [
+                { text: 'Code', dataIndex: 'code', width: 90 },
+                { text: 'Account', dataIndex: 'name', flex: 1, minWidth: 190 },
+                { text: 'Type', dataIndex: 'account_type', width: 115, align: 'center',
+                  renderer: 'renderAccountType' },
+                { text: 'Debit', dataIndex: 'debit', width: 140, align: 'right',
+                  tdCls: 'stayio-numeric', renderer: 'renderMoney' },
+                { text: 'Credit', dataIndex: 'credit', width: 140, align: 'right',
+                  tdCls: 'stayio-numeric', renderer: 'renderMoney' },
+                { text: 'Balance', dataIndex: 'balance', width: 150, align: 'right',
+                  tdCls: 'stayio-numeric', renderer: 'renderStrong' }
+            ],
+            tbar: [
+                { text: 'Account ledger', iconCls: 'x-fa fa-list',
+                  itemId: 'accountLedgerBtn', disabled: true, handler: 'onAccountLedger' },
+                '->',
+                { xtype: 'component', itemId: 'tbBalance', cls: 'stayio-muted', html: '' }
+            ]
+        };
+    },
+
+    buildJournalsTab: function () {
+        return {
+            title: 'Journals',
+            xtype: 'grid',
+            itemId: 'journalGrid',
+            cls: 'stayio-grid-header',
+            store: {
+                fields: ['id', 'journal_number', 'journal_date', 'source', 'source_type',
+                         'memo', 'total_debit', 'total_credit', 'line_count',
+                         'posted_by_name', 'reverses_id', 'reverses_number'],
+                data: []
+            },
+            viewConfig: {
+                getRowClass: function (record) {
+                    return record.get('reverses_id') ? 'stayio-row-reversed' : '';
+                }
+            },
+            columns: [
+                { text: 'Number', dataIndex: 'journal_number', width: 120 },
+                { text: 'Date', dataIndex: 'journal_date', width: 110 },
+                { text: 'Source', dataIndex: 'source', width: 120, align: 'center',
+                  renderer: 'renderSource' },
+                { text: 'Memo', dataIndex: 'memo', flex: 1, minWidth: 220,
+                  renderer: Ext.String.htmlEncode },
+                { text: 'Lines', dataIndex: 'line_count', width: 70, align: 'center' },
+                { text: 'Amount', dataIndex: 'total_debit', width: 145, align: 'right',
+                  tdCls: 'stayio-numeric', renderer: 'renderMoney' },
+                { text: 'By', dataIndex: 'posted_by_name', width: 150 }
+            ],
+            tbar: [
+                { text: 'New journal', iconCls: 'x-fa fa-plus', cls: 'stayio-btn-primary',
+                  handler: 'onNewJournal' },
+                { text: 'View', iconCls: 'x-fa fa-magnifying-glass',
+                  itemId: 'viewJournalBtn', disabled: true, handler: 'onViewJournal' },
+                { text: 'Reverse', iconCls: 'x-fa fa-rotate-left',
+                  itemId: 'reverseJournalBtn', disabled: true, handler: 'onReverseJournal' },
+                '-',
+                { text: 'Post from folios', iconCls: 'x-fa fa-wand-magic-sparkles',
+                  itemId: 'postDayBtn', handler: 'onPostDay',
+                  tooltip: 'Bring the ledger up to date from folio activity. Safe to repeat.' },
+                '->',
+                { xtype: 'component', cls: 'stayio-muted',
+                  html: 'Journals are never edited. A mistake is reversed.' }
+            ]
+        };
     },
 
     buildDailyTab: function () {

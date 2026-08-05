@@ -198,9 +198,6 @@ $router->get('/api/inventory/categories', 'InventoryController@categories', 'inv
 $router->get('/api/inventory/movements', 'InventoryController@movements', 'inventory.view');
 $router->post('/api/inventory/movements', 'InventoryController@move', 'inventory.manage');
 
-$router->get('/api/purchase-orders', 'PurchaseOrderController@index', 'purchase.view');
-$router->post('/api/purchase-orders', 'PurchaseOrderController@store', 'purchase.create');
-$router->post('/api/purchase-orders/{id}/receive', 'PurchaseOrderController@receive', 'purchase.receive');
 
 // ---------------------------------------------------------------------------
 // Night audit
@@ -268,6 +265,51 @@ $router->get('/api/itims/status', 'IntegrationsController@itimsStatus', 'itims.m
 $router->get('/api/itims/log', 'IntegrationsController@itimsLog', 'itims.manage');
 $router->post('/api/itims/flush', 'IntegrationsController@flushItims', 'itims.manage');
 $router->post('/api/itims/log/{id}/retry', 'IntegrationsController@retryItims', 'itims.manage');
+
+// ---------------------------------------------------------------------------
+// General ledger
+//
+// The folio ledger records what a guest owes; the GL records what the business
+// earned and spent. Both are needed — a pallet of linen never touches a folio
+// but is unmistakably an expense.
+// ---------------------------------------------------------------------------
+
+$router->get('/api/gl/accounts', 'LedgerController@accounts', 'report.financial');
+$router->get('/api/gl/trial-balance', 'LedgerController@trialBalance', 'report.financial');
+$router->get('/api/gl/profit-loss', 'LedgerController@profitAndLoss', 'report.financial');
+$router->get('/api/gl/journals', 'LedgerController@journals', 'report.financial');
+$router->get('/api/gl/journals/{id}', 'LedgerController@show', 'report.financial');
+$router->post('/api/gl/journals', 'LedgerController@post', 'gl.post');
+$router->post('/api/gl/journals/{id}/reverse', 'LedgerController@reverse', 'gl.post');
+$router->get('/api/gl/accounts/{id}/ledger', 'LedgerController@accountLedger', 'report.financial');
+$router->post('/api/gl/post-day', 'LedgerController@postDay', 'gl.post');
+
+// ---------------------------------------------------------------------------
+// Purchasing & suppliers — property-wide, not POS-only
+// ---------------------------------------------------------------------------
+
+$router->get('/api/purchase-orders', 'PurchaseController@index', 'purchase.view');
+$router->get('/api/purchase-orders/{id}', 'PurchaseController@show', 'purchase.view');
+$router->post('/api/purchase-orders', 'PurchaseController@store', 'purchase.create');
+$router->put('/api/purchase-orders/{id}/send', 'PurchaseController@send', 'purchase.create');
+$router->post('/api/purchase-orders/{id}/receive', 'PurchaseController@receive', 'purchase.receive');
+
+$router->get('/api/vendors', 'PurchaseController@vendors', 'purchase.view');
+$router->post('/api/vendors', 'PurchaseController@storeVendor', 'purchase.create');
+$router->put('/api/vendors/{id}', 'PurchaseController@updateVendor', 'purchase.create');
+
+// ---------------------------------------------------------------------------
+// Credit customers — the city ledger
+// ---------------------------------------------------------------------------
+
+// Literal path first, or 'aging' is captured as an id.
+$router->get('/api/customers/aging', 'CustomerController@aging', 'customer.view');
+$router->get('/api/customers', 'CustomerController@index', 'customer.view');
+$router->get('/api/customers/{id}', 'CustomerController@show', 'customer.view');
+$router->post('/api/customers', 'CustomerController@store', 'customer.manage');
+$router->put('/api/customers/{id}', 'CustomerController@update', 'customer.manage');
+$router->post('/api/customers/{id}/invoice', 'CustomerController@invoice', 'customer.invoice');
+$router->post('/api/customers/{id}/payment', 'CustomerController@payment', 'folio.payment');
 
 // ---------------------------------------------------------------------------
 // Administration
