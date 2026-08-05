@@ -20,3 +20,10 @@ ext/
 # copy pos/api/config/mpesa.php.example and fill it in per environment.
 pos/api/config/mpesa.php
 pos/api/logs/
+
+# Local SQLyog/mysqldump snapshots of the live database. These contain
+# argon2id password hashes, and they drift from sql/01_schema.sql +
+# sql/02_seed.sql, which stay the source of truth for rebuilding.
+sql/stayio.sql
+sql/*-backup.sql
+sql/*.dump.sql

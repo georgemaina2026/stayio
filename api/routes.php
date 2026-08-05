@@ -25,6 +25,14 @@ $router->group(['auth' => false], static function ($router): void {
     $router->post('/api/auth/login', 'AuthController@login');
     $router->post('/api/auth/pin', 'AuthController@pin');
 
+    /*
+     * OTA webhooks. A channel cannot present a Stayio token, so these are open
+     * by necessity. Nothing is trusted beyond being stored: the payload is
+     * queued verbatim and only mapped onto a reservation by an authenticated
+     * import, which is where the room-type mapping is applied.
+     */
+    $router->post('/api/ota/webhook/{channel}', 'IntegrationsController@otaWebhook');
+
     // The access token is expired by definition here; the refresh token is the
     // credential being presented.
     $router->post('/api/auth/refresh', 'AuthController@refresh');
@@ -186,6 +194,7 @@ $router->get('/api/inventory/items', 'InventoryController@items', 'inventory.vie
 $router->get('/api/inventory/stock', 'InventoryController@stock', 'inventory.view');
 $router->get('/api/inventory/low-stock', 'InventoryController@lowStock', 'inventory.view');
 $router->get('/api/inventory/locations', 'InventoryController@locations', 'inventory.view');
+$router->get('/api/inventory/categories', 'InventoryController@categories', 'inventory.view');
 $router->get('/api/inventory/movements', 'InventoryController@movements', 'inventory.view');
 $router->post('/api/inventory/movements', 'InventoryController@move', 'inventory.manage');
 
@@ -200,6 +209,65 @@ $router->post('/api/purchase-orders/{id}/receive', 'PurchaseOrderController@rece
 $router->get('/api/night-audit/preflight', 'NightAuditController@preflight', 'audit.view');
 $router->get('/api/night-audit/history', 'NightAuditController@history', 'audit.view');
 $router->post('/api/night-audit/run', 'NightAuditController@run', 'audit.run');
+
+// ---------------------------------------------------------------------------
+// Dashboard & accounting
+//
+// Both read from folio_transactions, the one ledger every module posts into,
+// which is what makes a single set of books possible.
+// ---------------------------------------------------------------------------
+
+$router->get('/api/dashboard', 'ReportsController@dashboard', 'report.view');
+$router->get('/api/accounting', 'ReportsController@accounting', 'report.financial');
+
+// ---------------------------------------------------------------------------
+// Events & banqueting
+// ---------------------------------------------------------------------------
+
+$router->get('/api/events', 'EventController@index', 'event.view');
+$router->get('/api/events/{id}', 'EventController@show', 'event.view');
+$router->post('/api/events', 'EventController@store', 'event.manage');
+$router->post('/api/events/{id}/beo', 'EventController@saveBeo', 'beo.manage');
+$router->post('/api/events/{id}/deposits', 'EventController@generateDeposits', 'event.manage');
+$router->post('/api/events/deposits/{id}/pay', 'EventController@payDeposit', 'folio.payment');
+$router->put('/api/events/{id}/confirm', 'EventController@confirm', 'event.manage');
+$router->post('/api/events/{id}/charge', 'EventController@charge', 'folio.post');
+
+// Literal path before the {id} pattern, or 'availability' is captured as an id.
+$router->get('/api/venues/availability', 'EventController@checkVenue', 'event.view');
+$router->get('/api/venues', 'EventController@venues', 'venue.view');
+
+// ---------------------------------------------------------------------------
+// Laundry
+// ---------------------------------------------------------------------------
+
+$router->get('/api/laundry/items', 'LaundryController@priceList', 'laundry.view');
+$router->get('/api/laundry/orders', 'LaundryController@index', 'laundry.view');
+$router->get('/api/laundry/orders/{id}', 'LaundryController@show', 'laundry.view');
+$router->post('/api/laundry/orders', 'LaundryController@store', 'laundry.manage');
+$router->put('/api/laundry/orders/{id}/status', 'LaundryController@advance', 'laundry.manage');
+
+// ---------------------------------------------------------------------------
+// OTA channels
+// ---------------------------------------------------------------------------
+
+$router->get('/api/ota/status', 'IntegrationsController@otaStatus', 'ota.manage');
+$router->get('/api/ota/mappings', 'IntegrationsController@otaMappings', 'ota.manage');
+$router->post('/api/ota/mappings', 'IntegrationsController@saveOtaMapping', 'ota.manage');
+$router->get('/api/ota/availability', 'IntegrationsController@otaAvailability', 'ota.manage');
+$router->get('/api/ota/inbox', 'IntegrationsController@otaInbox', 'ota.manage');
+$router->post('/api/ota/inbox/{id}/import', 'IntegrationsController@importOtaBooking', 'reservation.create');
+
+// ---------------------------------------------------------------------------
+// ITIMS government reporting
+// ---------------------------------------------------------------------------
+
+$router->get('/api/itims/config', 'IntegrationsController@itimsConfig', 'itims.manage');
+$router->put('/api/itims/config', 'IntegrationsController@saveItimsConfig', 'itims.manage');
+$router->get('/api/itims/status', 'IntegrationsController@itimsStatus', 'itims.manage');
+$router->get('/api/itims/log', 'IntegrationsController@itimsLog', 'itims.manage');
+$router->post('/api/itims/flush', 'IntegrationsController@flushItims', 'itims.manage');
+$router->post('/api/itims/log/{id}/retry', 'IntegrationsController@retryItims', 'itims.manage');
 
 // ---------------------------------------------------------------------------
 // Administration

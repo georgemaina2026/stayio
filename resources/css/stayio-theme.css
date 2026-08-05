@@ -306,6 +306,96 @@
     font-size: 15px;
 }
 
+/* --- Dashboard ----------------------------------------------------------- */
+
+.dash-root .x-panel-body { background: var(--stayio-canvas); }
+
+/* Responsive card grid. CSS does this natively; Ext's box layouts fight it. */
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.dash-charts { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+
+.dash-kpi {
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    border: 1px solid var(--stayio-border);
+    border-left: 4px solid var(--stayio-navy);
+    border-radius: 6px;
+    padding: 12px 14px;
+}
+
+.dash-good { border-left-color: var(--stayio-success); }
+.dash-warn { border-left-color: var(--stayio-warning); }
+.dash-bad  { border-left-color: var(--stayio-danger); }
+.dash-info { border-left-color: var(--stayio-info); }
+
+.dash-kpi-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--stayio-muted);
+}
+
+.dash-kpi-value {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--stayio-navy);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    margin: 2px 0;
+}
+
+.dash-kpi-sub { font-size: 11px; color: var(--stayio-muted); }
+
+.dash-card {
+    background: #FFFFFF;
+    border: 1px solid var(--stayio-border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    min-width: 0; /* lets a grid child shrink so canvases can size down */
+}
+
+/* A trend line needs width to be readable; on a wide screen it takes two. */
+.dash-card.wide { grid-column: span 2; }
+
+@media (max-width: 900px) {
+    .dash-card.wide { grid-column: span 1; }
+}
+
+.dash-card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--stayio-navy);
+    letter-spacing: .3px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid var(--stayio-orange);
+}
+
+.dash-card-body { position: relative; }
+
+.dash-th td {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--stayio-muted);
+}
+
+.dash-tf td {
+    font-weight: 700;
+    color: var(--stayio-navy);
+    border-top: 2px solid var(--stayio-border);
+    border-bottom: none;
+}
+
 /* --- Night audit --------------------------------------------------------- */
 
 .na-ok {

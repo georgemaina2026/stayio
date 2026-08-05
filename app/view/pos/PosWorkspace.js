@@ -31,11 +31,8 @@ Ext.define('Stayio.view.pos.PosWorkspace', {
         'ProtechPos.view.orders.Orders',
         'ProtechPos.view.customers.Customers',
         'ProtechPos.view.products.Catalog',
-        'ProtechPos.view.inventory.Inventory',
         'ProtechPos.view.purchases.PurchaseOrders',
         'ProtechPos.view.suppliers.Suppliers',
-        'ProtechPos.view.cashbook.Cashbook',
-        'ProtechPos.view.accounting.Accounting',
         'ProtechPos.view.reports.Reports',
         'ProtechPos.view.dashboard.Home',
         'ProtechPos.view.admin.Admin'
@@ -78,6 +75,14 @@ Ext.define('Stayio.view.pos.PosWorkspace', {
      * them at all. The server-side checks in the POS endpoints still apply —
      * this only decides what is offered.
      */
+    /*
+     * Stock, Cashbook and Accounting are deliberately absent here.
+     *
+     * They were promoted to the main menu so they cover the whole property
+     * rather than only the POS. Leaving the POS copies in place would have left
+     * two stock ledgers and two sets of books to reconcile, which is worse than
+     * either on its own.
+     */
     posTabs: [{
         title: 'Till',
         iconCls: 'x-fa fa-cash-register',
@@ -103,12 +108,6 @@ Ext.define('Stayio.view.pos.PosWorkspace', {
         layout: 'fit',
         items: [{ xtype: 'productscatalog' }]
     }, {
-        title: 'Stock',
-        iconCls: 'x-fa fa-warehouse',
-        permission: 'inventory.view',
-        layout: 'fit',
-        items: [{ xtype: 'inventorymain' }]
-    }, {
         title: 'Purchases',
         iconCls: 'x-fa fa-truck-loading',
         permission: 'purchase.view',
@@ -120,18 +119,6 @@ Ext.define('Stayio.view.pos.PosWorkspace', {
         permission: 'purchase.view',
         layout: 'fit',
         items: [{ xtype: 'supplierslist' }]
-    }, {
-        title: 'Cashbook',
-        iconCls: 'x-fa fa-book',
-        permission: 'report.financial',
-        layout: 'fit',
-        items: [{ xtype: 'cashbookmain' }]
-    }, {
-        title: 'Accounting',
-        iconCls: 'x-fa fa-calculator',
-        permission: 'report.financial',
-        layout: 'fit',
-        items: [{ xtype: 'accountingmain' }]
     }, {
         title: 'Reports',
         iconCls: 'x-fa fa-chart-line',

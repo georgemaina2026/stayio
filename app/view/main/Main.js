@@ -107,6 +107,10 @@ Ext.define('Stayio.view.main.Main', {
      */
     modules: [
         {
+            route: 'dashboard', text: 'Dashboard', permission: 'report.view',
+            view: 'Stayio.view.dashboard.Dashboard', built: true
+        },
+        {
             route: 'frontdesk', text: 'Front Desk', permission: 'reservation.view',
             view: 'Stayio.view.frontdesk.FrontDeskPanel', built: true
         },
@@ -130,13 +134,38 @@ Ext.define('Stayio.view.main.Main', {
             view: 'Stayio.view.housekeeping.TaskBoard', built: true
         },
         {
+            // Property-wide stock, promoted out of the POS so there is one
+            // ledger rather than two.
             route: 'inventory', text: 'Inventory', permission: 'inventory.view',
-            view: 'Stayio.view.inventory.StockGrid', built: false,
-            note: 'Stock control is not built yet.'
+            view: 'Stayio.view.inventory.StockGrid', built: true
+        },
+        {
+            // System-wide books, not POS-only: room revenue, F&B, events,
+            // laundry and settlements all read from folio_transactions.
+            route: 'accounting', text: 'Accounting', permission: 'report.financial',
+            view: 'Stayio.view.accounting.AccountingPanel', built: true
+        },
+        {
+            route: 'events', text: 'Events', permission: 'event.view',
+            view: 'Stayio.view.events.EventsPanel', built: true
+        },
+        {
+            route: 'laundry', text: 'Laundry', permission: 'laundry.view',
+            view: 'Stayio.view.laundry.LaundryPanel', built: true
+        },
+        {
+            route: 'channels', text: 'Channels', permission: 'ota.manage',
+            view: 'Stayio.view.integrations.IntegrationsPanel', built: true
         },
         {
             route: 'nightaudit', text: 'Night Audit', permission: 'audit.view',
             view: 'Stayio.view.nightaudit.NightAuditPanel', built: true
+        },
+        {
+            // The trail is its own module as well as an Admin tab: an auditor
+            // needs it without also being given user administration.
+            route: 'audit', text: 'Audit Trail', permission: 'audit.view',
+            view: 'Stayio.view.audit.AuditTrail', built: true
         },
         {
             route: 'admin', text: 'Admin', permission: 'user.manage',

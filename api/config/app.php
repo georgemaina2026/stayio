@@ -28,6 +28,7 @@ return [
         'Stayio\\Http\\Controllers\\Billing\\',
         'Stayio\\Http\\Controllers\\Inventory\\',
         'Stayio\\Http\\Controllers\\Housekeeping\\',
+        'Stayio\\Http\\Controllers\\Events\\',
         'Stayio\\Http\\Controllers\\Admin\\',
     ],
 

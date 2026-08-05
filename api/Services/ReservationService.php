@@ -334,6 +334,17 @@ final class ReservationService
                 'folio' => $folio['folio_number'] ?? null,
             ]);
 
+            // Government reporting is queued, never sent inline. A guest at the
+            // desk must not wait on an external endpoint, and a failure here
+            // must not fail the check-in — so this only writes a row, and the
+            // ITIMS worker transmits it afterwards with its own retry policy.
+            try {
+                (new ITIMSService())->queueArrival($reservationId, $userId);
+            } catch (\Throwable $e) {
+                error_log('[stayio] ITIMS queue failed for reservation '
+                    . $reservationId . ': ' . $e->getMessage());
+            }
+
             return Reservation::detail($reservationId) ?? [];
         });
     }
