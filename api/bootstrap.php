@@ -36,7 +36,46 @@ function config(string $key, mixed $default = null): mixed
 
     if (!isset($loaded[$file])) {
         $configFile = API_ROOT . '/config/' . $file . '.php';
-        $loaded[$file] = is_file($configFile) ? require $configFile : [];
+        $values     = is_file($configFile) ? require $configFile : [];
+
+        /*
+         * config/local.php overrides the defaults above, per file.
+         *
+         * The defaults read getenv(), which is right for a machine where the
+         * environment can be set — a systemd unit, a container, a shell. Shared
+         * hosting is not that: cPanel gives PHP no environment, so every
+         * getenv() returns false and the application would quietly fall back to
+         * its development database credentials and, worse, its development JWT
+         * secret. A file is the one mechanism available everywhere.
+         *
+         * Shape mirrors the config directory:
+         *
+         *     return [
+         *         'database' => ['database' => 'cpuser_stayio', ...],
+         *         'jwt'      => ['secret' => '<64 random chars>'],
+         *     ];
+         *
+         * It is gitignored. See config/local.example.php.
+         */
+        $localFile = API_ROOT . '/config/local.php';
+
+        if (is_file($localFile)) {
+            static $local = null;
+
+            if ($local === null) {
+                $local = require $localFile;
+                $local = is_array($local) ? $local : [];
+            }
+
+            if (isset($local[$file]) && is_array($local[$file])) {
+                // Shallow merge: every config file here is one flat level, and
+                // a recursive merge would concatenate the PDO options array
+                // rather than replace it.
+                $values = array_replace($values, $local[$file]);
+            }
+        }
+
+        $loaded[$file] = $values;
     }
 
     if ($path === null) {

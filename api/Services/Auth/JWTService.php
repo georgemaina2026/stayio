@@ -50,12 +50,25 @@ final class JWTService
         $this->refreshTtl = (int) $config['refresh_ttl'];
         $this->leeway     = (int) $config['leeway'];
 
-        // Refuse to run production on the shipped placeholder secret. Tokens
-        // anyone can forge are worse than an outage.
-        if (getenv('STAYIO_ENV') === 'production'
-            && str_starts_with($this->secret, 'insecure-development')) {
+        /*
+         * Refuse the shipped placeholder secret anywhere but a local machine.
+         *
+         * This used to require STAYIO_ENV === 'production' before it would
+         * complain, which inverted the safety: shared hosting supplies no
+         * environment at all, so on the one platform least able to set an
+         * environment variable the check silently switched itself off and the
+         * app served tokens signed with a secret published in this repository.
+         *
+         * The test is now the reverse — the placeholder is tolerated only when
+         * the request plainly comes from a development host, so a deployment
+         * that forgets to configure a secret fails loudly instead of running
+         * wide open. Tokens anyone can forge are worse than an outage.
+         */
+        if (str_starts_with($this->secret, 'insecure-development') && !self::isLocalHost()) {
             throw new HttpException(
-                'STAYIO_JWT_SECRET must be set to a unique value in production.',
+                'A unique JWT signing secret must be configured before this host '
+                . 'can issue tokens. Set jwt.secret in api/config/local.php, or '
+                . 'the STAYIO_JWT_SECRET environment variable.',
                 500
             );
         }
@@ -63,6 +76,35 @@ final class JWTService
         if ($this->algorithm !== 'HS256') {
             throw new HttpException("Unsupported JWT algorithm '{$this->algorithm}'.", 500);
         }
+    }
+
+    /**
+     * Is this request being served from a development machine?
+     *
+     * Deliberately narrow. Anything not obviously local is treated as a real
+     * deployment, because the cost of being wrong in that direction is a 500
+     * during setup, while being wrong the other way means forgeable tokens on
+     * a public host.
+     */
+    private static function isLocalHost(): bool
+    {
+        // A CLI run — migrations, the queue worker, tests — is never a
+        // token-issuing web request.
+        if (PHP_SAPI === 'cli') {
+            return true;
+        }
+
+        $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+
+        // Strip any port before matching, or 'localhost:8973' misses.
+        $host = explode(':', $host)[0];
+
+        if (in_array($host, ['localhost', '127.0.0.1', '::1', '0.0.0.0'], true)) {
+            return true;
+        }
+
+        // A .test / .local / .localhost development domain.
+        return (bool) preg_match('/\.(test|local|localhost|internal)$/', $host);
     }
 
     // -- Issuing -------------------------------------------------------------
