@@ -18,8 +18,65 @@ Ext.define('Stayio.view.dashboard.DashboardController', {
     init: function () {
         this.callParent(arguments);
         this.charts = {};
-        this.getView().on('afterrender', this.load, this, { single: true });
+        this.getView().on('afterrender', this.onReady, this, { single: true });
         this.getView().on('destroy', this.destroyCharts, this);
+    },
+
+    onReady: function () {
+        this.applyTheme(this.storedTheme());
+        this.load();
+    },
+
+    // -- Theme ---------------------------------------------------------------
+
+    /**
+     * The dashboard's own theme preference.
+     *
+     * Default is dark: this is a screen that gets watched rather than filled
+     * in, which is the same reason the kitchen board is dark. Every other
+     * module keeps the default light theme.
+     */
+    storedTheme: function () {
+        try {
+            var stored = window.localStorage.getItem('stayio.dashboardTheme');
+
+            return stored === 'light' ? 'light' : 'dark';
+        } catch (e) {
+            // Private browsing throws on localStorage; the default still works.
+            return 'dark';
+        }
+    },
+
+    applyTheme: function (theme) {
+        var view = this.getView(),
+            button = view.down('#dashThemeToggle'),
+            dark = theme === 'dark';
+
+        // The class goes on this panel, not the document, so the treatment
+        // cannot leak into the grids and forms of other modules.
+        view[dark ? 'addCls' : 'removeCls']('dash-dark');
+
+        if (button) {
+            // Labelled with what pressing it does, not the current state.
+            button.setIconCls(dark ? 'x-fa fa-sun' : 'x-fa fa-moon');
+            button.setTooltip(dark ? 'Use the default light theme' : 'Use the dark theme');
+        }
+    },
+
+    onToggleDashTheme: function () {
+        var next = this.getView().hasCls('dash-dark') ? 'light' : 'dark';
+
+        try {
+            window.localStorage.setItem('stayio.dashboardTheme', next);
+        } catch (e) {
+            // Not remembered, but still applied for this session.
+        }
+
+        this.applyTheme(next);
+
+        // Charts paint to a canvas and keep the old palette until redrawn, so
+        // the switch has to re-render them; the cards restyle themselves.
+        this.render(this.data || {});
     },
 
     onRefresh: function () {
@@ -124,8 +181,22 @@ Ext.define('Stayio.view.dashboard.DashboardController', {
             + '</div>'
         );
 
-        // Deferred so the canvases exist in the DOM before Chart.js binds.
-        Ext.defer(function () {
+        /*
+         * Deferred so the canvases exist in the DOM before Chart.js binds — but
+         * any draw still pending from a previous render is cancelled first.
+         *
+         * Without that, two renders inside the 40ms window (a double-click on
+         * the theme toggle will do it) leave two draws queued: the first claims
+         * the canvases, the second fails with "Canvas is already in use", and
+         * the board is left half-drawn.
+         */
+        if (me.drawTask) {
+            Ext.undefer(me.drawTask);
+        }
+
+        me.drawTask = Ext.defer(function () {
+            me.drawTask = null;
+
             if (view.destroyed) {
                 return;
             }
@@ -197,10 +268,28 @@ Ext.define('Stayio.view.dashboard.DashboardController', {
             return;
         }
 
-        // Muted grid and axis colours so the data is what stands out.
-        var grid = 'rgba(27,58,92,.08)',
-            navy = '#1B3A5C',
-            orange = '#F5A03C';
+        /*
+         * Chart colours follow the panel's theme.
+         *
+         * Canvas cannot inherit CSS, so these are read here rather than set in
+         * the stylesheet — a chart drawn in the light palette on the dark
+         * ground is the one part of the switch that would not correct itself.
+         * Navy lightens on dark for the same reason it does in the CSS: at its
+         * light value it disappears into the ground.
+         */
+        var dark = me.getView().hasCls('dash-dark'),
+            grid = dark ? 'rgba(220,229,238,.12)' : 'rgba(27,58,92,.08)',
+            navy = dark ? '#6FA8D6' : '#1B3A5C',
+            orange = '#F5A03C',
+            tick = dark ? '#8CA1B6' : '#6B7C8F',
+            mid = dark ? '#3E6E96' : mid;
+
+        // Applied globally for this draw so axis labels and legends are legible
+        // on whichever ground they land on.
+        if (window.Chart && window.Chart.defaults) {
+            window.Chart.defaults.color = tick;
+            window.Chart.defaults.borderColor = grid;
+        }
 
         var money = function (value) { return F.money(value); };
 
@@ -215,7 +304,7 @@ Ext.define('Stayio.view.dashboard.DashboardController', {
                     { label: 'F&B', data: Ext.Array.map(d.trend || [], function (t) { return t.fb; }),
                       backgroundColor: orange },
                     { label: 'Other', data: Ext.Array.map(d.trend || [], function (t) { return t.other; }),
-                      backgroundColor: '#7FA8C9' }
+                      backgroundColor: mid }
                 ]
             },
             options: me.baseOptions(grid, { stacked: true, moneyAxis: true, money: money })
@@ -370,6 +459,20 @@ Ext.define('Stayio.view.dashboard.DashboardController', {
 
         if (!el) {
             return;
+        }
+
+        /*
+         * Chart.js keeps its own registry keyed on the canvas, so an instance
+         * this controller has lost track of still holds the element. Asking it
+         * directly and destroying what it reports is the only reliable way to
+         * free the canvas — clearing our own map is not enough.
+         */
+        if (window.Chart.getChart) {
+            var existing = window.Chart.getChart(el);
+
+            if (existing) {
+                existing.destroy();
+            }
         }
 
         this.charts[canvasId] = new window.Chart(el.getContext('2d'), config);

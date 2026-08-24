@@ -1,0 +1,143 @@
+/* ===========================================================================
+   Dashboard dark treatment
+   ---------------------------------------------------------------------------
+   Scoped to the dashboard panel, not the document. Everything below sits under
+   .dash-dark, which DashboardController puts on its own root element.
+
+   That scope is the whole point. A dark theme across the entire app means
+   restating Triton's hardcoded light colours for grids, column headers,
+   toolbars, form fields, combo lists, windows, menus and masks — a few hundred
+   overrides with a long tail of surfaces that stay white until someone finds
+   them. The dashboard needs none of that: it is a handful of custom cards and
+   inline SVG, so the treatment lands where it earns its keep and the rest of
+   the app keeps the default light theme.
+
+   It also matches how the KDS board is styled: a screen that gets watched
+   rather than operated is dark; screens people fill in are not.
+   =========================================================================== */
+
+.dash-dark {
+    --dash-canvas:      #0F1720;
+    --dash-surface:     #16202C;
+    --dash-surface-alt: #1B2735;
+    --dash-border:      #263445;
+    --dash-text:        #DCE5EE;
+    --dash-muted:       #8CA1B6;
+
+    /* Navy lightens: at its light-theme value it reads as a hole on this
+       ground. Orange is untouched — it holds up on both, and shifting it for
+       the sake of consistency would cost the brand more than it gains. */
+    --dash-accent:      #6FA8D6;
+    --dash-orange:      #F5A03C;
+
+    --dash-good:        #4FBF7F;
+    --dash-warn:        #F0A83E;
+    --dash-bad:         #E4685F;
+    --dash-grid:        rgba(220, 229, 238, .12);
+}
+
+/*
+ * The panel body and its toolbar are the only Ext chrome the dashboard owns.
+ *
+ * Descendant selectors, not `>`: Ext wraps the body in a bodyWrap element, so a
+ * direct-child rule matches nothing and the ground stays light while the cards
+ * on it go dark. Safe here because the dashboard contains no nested panels —
+ * its content is plain divs and canvases.
+ */
+.dash-dark,
+.dash-dark .x-panel-body,
+.dash-dark .x-panel-body-default {
+    background: var(--dash-canvas) !important;
+    color: var(--dash-text);
+}
+
+.dash-dark .x-toolbar,
+.dash-dark .x-toolbar-default {
+    background: var(--dash-surface-alt) !important;
+    border-color: var(--dash-border) !important;
+}
+
+.dash-dark .x-toolbar .x-btn-inner,
+.dash-dark .x-toolbar .x-btn-icon-el,
+.dash-dark .x-toolbar-text {
+    color: var(--dash-text) !important;
+}
+
+.dash-dark .x-toolbar .x-btn-over {
+    background-color: #2B3D55 !important;
+    border-color: var(--dash-accent) !important;
+}
+
+.dash-dark .stayio-section-title {
+    color: var(--dash-accent) !important;
+}
+
+.dash-dark .stayio-muted {
+    color: var(--dash-muted) !important;
+}
+
+/* --- Cards and tiles ------------------------------------------------------- */
+
+.dash-dark .dash-kpi,
+.dash-dark .dash-card {
+    background: var(--dash-surface);
+    border-color: var(--dash-border);
+}
+
+.dash-dark .dash-kpi-label,
+.dash-dark .dash-kpi-sub {
+    color: var(--dash-muted);
+}
+
+.dash-dark .dash-kpi-value {
+    color: var(--dash-accent);
+}
+
+.dash-dark .dash-card-title {
+    color: var(--dash-accent);
+    border-bottom-color: var(--dash-orange);
+}
+
+/* The tile's left edge carries state, so those keep their meaning and only
+   their lightness changes. */
+.dash-dark .dash-kpi { border-left-color: var(--dash-accent); }
+.dash-dark .dash-good { border-left-color: var(--dash-good); }
+.dash-dark .dash-warn { border-left-color: var(--dash-warn); }
+.dash-dark .dash-bad  { border-left-color: var(--dash-bad); }
+.dash-dark .dash-info { border-left-color: var(--dash-accent); }
+
+/* --- Tables inside cards --------------------------------------------------- */
+
+.dash-dark .na-table td {
+    border-bottom-color: var(--dash-border);
+    color: var(--dash-text);
+}
+
+.dash-dark .dash-th td {
+    color: var(--dash-muted);
+}
+
+.dash-dark .dash-tf td {
+    color: var(--dash-text);
+    border-top-color: var(--dash-border);
+}
+
+.dash-dark .stayio-debit-balance  { color: var(--dash-bad); }
+.dash-dark .stayio-credit-balance { color: var(--dash-good); }
+.dash-dark .stayio-accent         { color: var(--dash-orange); }
+
+/* Neutral pills need a dark ground; the coloured ones already have their own
+   fill and read correctly as they are. */
+.dash-dark .stayio-status-normal,
+.dash-dark .stayio-pill.stayio-status-normal {
+    background: #26364A;
+    color: #B9CADC;
+}
+
+/* --- The toggle ------------------------------------------------------------ */
+
+/* Shown on the dashboard toolbar in both themes, so the way back is always
+   visible rather than being a setting someone has to find. */
+.dash-theme-toggle .x-btn-icon-el {
+    color: var(--stayio-orange) !important;
+}

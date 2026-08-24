@@ -31,42 +31,11 @@
     <!-- Kitchen display: a dark wall screen, styled apart from the back office. -->
     <link rel="stylesheet" href="resources/css/stayio-kds.css">
     <!--
-        Dark theme. Always linked but entirely scoped under
-        html[data-stayio-theme="dark"], so it costs nothing until the attribute
-        below is set. Last in the order so it wins over both Triton and the
-        brand layer.
+        Dashboard dark treatment. Scoped to the dashboard panel only — the rest
+        of the app keeps the default light theme, so this needs no override of
+        Triton's grids, forms, windows or menus.
     -->
-    <link rel="stylesheet" href="resources/css/stayio-dark.css">
-
-    <script>
-        /*
-         * Stamp the theme before the first paint.
-         *
-         * This runs in <head>, ahead of any stylesheet-dependent rendering,
-         * because setting it later means the page paints light and then flips —
-         * a white flash on every load, which is worse on a screen someone
-         * stares at through a night shift than having no dark theme at all.
-         *
-         * Stored choice wins; absent one, follow the operating system.
-         */
-        (function () {
-            try {
-                var stored = window.localStorage.getItem('stayio.theme');
-
-                if (stored !== 'dark' && stored !== 'light') {
-                    stored = window.matchMedia
-                        && window.matchMedia('(prefers-color-scheme: dark)').matches
-                        ? 'dark' : 'light';
-                }
-
-                document.documentElement.setAttribute('data-stayio-theme', stored);
-            } catch (e) {
-                // Private browsing can throw on localStorage. Light is the
-                // safe default; a themed page is not worth failing boot for.
-                document.documentElement.setAttribute('data-stayio-theme', 'light');
-            }
-        }());
-    </script>
+    <link rel="stylesheet" href="resources/css/stayio-dashboard-dark.css">
 
     <style type="text/css">
         /* Splash covering first paint until the Ext viewport renders. Kept

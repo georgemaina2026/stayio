@@ -34,6 +34,18 @@ Ext.define('Stayio.view.dashboard.Dashboard', {
                   html: 'Dashboard' },
                 '->',
                 { xtype: 'component', itemId: 'dashUpdated', cls: 'stayio-muted', html: '' },
+                {
+                    /*
+                     * The dark treatment applies to this screen only, so its
+                     * switch belongs here rather than in the shell header —
+                     * a control in the header would imply it themed the whole
+                     * app. Shown in both states so the way back is always
+                     * visible, not buried in a settings panel.
+                     */
+                    itemId: 'dashThemeToggle',
+                    cls: 'dash-theme-toggle',
+                    handler: 'onToggleDashTheme'
+                },
                 { iconCls: 'x-fa fa-sync', tooltip: 'Refresh', handler: 'onRefresh' }
             ]
         }];
