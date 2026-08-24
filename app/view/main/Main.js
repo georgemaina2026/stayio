@@ -74,6 +74,14 @@ Ext.define('Stayio.view.main.Main', {
                 cls: 'stayio-user'
             }, {
                 xtype: 'button',
+                itemId: 'themeToggle',
+                cls: 'stayio-theme-toggle',
+                // Icon and tooltip are set from the live theme by the
+                // controller, so the button always shows what pressing it does
+                // rather than what the current state is.
+                handler: 'onToggleTheme'
+            }, {
+                xtype: 'button',
                 itemId: 'signOutButton',
                 iconCls: 'x-fa fa-sign-out-alt',
                 tooltip: 'Sign out',

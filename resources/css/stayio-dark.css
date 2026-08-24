@@ -1,0 +1,510 @@
+/* ===========================================================================
+   StayIO dark theme
+   ---------------------------------------------------------------------------
+   Everything here is scoped under html[data-stayio-theme="dark"], so this file
+   is always linked and costs nothing until the attribute is set. Session.js
+   stamps it from the stored preference before the app boots.
+
+   Two layers:
+
+     1. The --stayio-* tokens are redefined. Anything in stayio-theme.css that
+        reads a token follows automatically.
+
+     2. Triton's own chrome is overridden. The compiled theme hardcodes light
+        colours for panel bodies, grid rows, column headers, toolbars and form
+        fields, and no token can reach those — so they are restated here. This
+        is the bulk of the file, and it is the reason a dark theme is more than
+        a palette swap.
+
+   The alternative would be a compiled Sencha theme package, which means a
+   Fashion build in the loop for every tweak. This stays a stylesheet.
+   =========================================================================== */
+
+html[data-stayio-theme="dark"] {
+    /* Brand hues shift, they do not invert. Navy is the identity, but at 15%
+       lightness it reads as a hole in the page, so the mid-tones lighten while
+       the deep tones become the surfaces. */
+    --stayio-navy:        #6FA8D6;
+    --stayio-navy-dark:   #14212F;
+    --stayio-navy-deep:   #0B131C;
+    --stayio-navy-light:  #8FBFE4;
+
+    /* Orange is left alone. It carries enough contrast on both grounds, and
+       shifting it would break the brand for the sake of consistency. */
+    --stayio-orange:      #F5A03C;
+    --stayio-orange-dark: #DE8A26;
+    --stayio-orange-soft: #33240F;
+
+    --stayio-text:        #DCE5EE;
+    --stayio-muted:       #8CA1B6;
+    --stayio-border:      #263445;
+    --stayio-canvas:      #0F1720;
+
+    /* Semantic colours lifted toward the dark ground: the light-theme values
+       fail contrast on #0F1720. */
+    --stayio-success:     #4FBF7F;
+    --stayio-warning:     #F0A83E;
+    --stayio-danger:      #E4685F;
+    --stayio-info:        #5FA8D3;
+
+    /* Dark-only surfaces. The light theme has no equivalent because Triton
+       supplies white; here every raised surface needs stating. */
+    --stayio-surface:     #16202C;
+    --stayio-surface-alt: #1B2735;
+    --stayio-surface-hi:  #223146;
+    --stayio-field:       #101A24;
+}
+
+/* --- Ground ---------------------------------------------------------------- */
+
+/*
+ * The page ground.
+ *
+ * Written with the attribute repeated to raise specificity deliberately: Ext
+ * puts container classes on <body>, and the generic .x-container rule further
+ * down this file otherwise outranks a plain `body` selector and paints the
+ * ground in the raised-surface colour instead of the canvas one. That is a
+ * subtle bug — the page looks almost right, just flat, with no tonal separation
+ * between the ground and the cards sitting on it.
+ */
+html[data-stayio-theme="dark"][data-stayio-theme],
+html[data-stayio-theme="dark"][data-stayio-theme] body,
+html[data-stayio-theme="dark"][data-stayio-theme] body.x-body,
+html[data-stayio-theme="dark"][data-stayio-theme] .x-viewport {
+    background: var(--stayio-canvas);
+    color: var(--stayio-text);
+}
+
+/* --- Panels ---------------------------------------------------------------- */
+
+html[data-stayio-theme="dark"] .x-panel,
+html[data-stayio-theme="dark"] .x-panel-body,
+html[data-stayio-theme="dark"] .x-panel-body-default,
+html[data-stayio-theme="dark"] .x-container,
+html[data-stayio-theme="dark"] .x-panel-default-outer-border-l,
+html[data-stayio-theme="dark"] .x-panel-default-outer-border-rbl {
+    background-color: var(--stayio-surface);
+    border-color: var(--stayio-border);
+    color: var(--stayio-text);
+}
+
+html[data-stayio-theme="dark"] .x-panel-header,
+html[data-stayio-theme="dark"] .x-panel-header-default {
+    background: var(--stayio-surface-alt);
+    border-color: var(--stayio-border);
+}
+
+html[data-stayio-theme="dark"] .x-panel-header-title,
+html[data-stayio-theme="dark"] .x-panel-header-title-default,
+html[data-stayio-theme="dark"] .x-title-text,
+html[data-stayio-theme="dark"] .x-title-text-default {
+    color: var(--stayio-text);
+}
+
+/* The brand's blue-headed panel bar needs its own treatment: the light-theme
+   pale blue turns to mud on a dark ground. */
+html[data-stayio-theme="dark"] .stayio-grid-header > .x-panel-header {
+    background: var(--stayio-surface-hi);
+    border-bottom: 2px solid var(--stayio-orange);
+}
+
+/* --- Toolbars -------------------------------------------------------------- */
+
+html[data-stayio-theme="dark"] .x-toolbar,
+html[data-stayio-theme="dark"] .x-toolbar-default,
+html[data-stayio-theme="dark"] .x-toolbar-footer {
+    background: var(--stayio-surface-alt);
+    border-color: var(--stayio-border);
+}
+
+html[data-stayio-theme="dark"] .x-toolbar-text,
+html[data-stayio-theme="dark"] .x-toolbar-item {
+    color: var(--stayio-text);
+}
+
+html[data-stayio-theme="dark"] .x-toolbar-separator {
+    border-color: var(--stayio-border);
+    background: var(--stayio-border);
+}
+
+/* --- Buttons --------------------------------------------------------------- */
+
+html[data-stayio-theme="dark"] .x-btn-default-small,
+html[data-stayio-theme="dark"] .x-btn-default-toolbar-small,
+html[data-stayio-theme="dark"] .x-btn-default-medium {
+    background-color: var(--stayio-surface-hi);
+    background-image: none;
+    border-color: var(--stayio-border);
+}
+
+html[data-stayio-theme="dark"] .x-btn-inner,
+html[data-stayio-theme="dark"] .x-btn-icon-el {
+    color: var(--stayio-text);
+}
+
+html[data-stayio-theme="dark"] .x-btn-over {
+    background-color: #2B3D55;
+    border-color: var(--stayio-navy);
+}
+
+html[data-stayio-theme="dark"] .x-btn-pressed,
+html[data-stayio-theme="dark"] .x-btn-menu-active {
+    background-color: var(--stayio-navy-dark);
+    border-color: var(--stayio-orange);
+}
+
+/* A disabled control must still be readable — greying to near-invisible is how
+   people conclude a feature is broken rather than unavailable. */
+html[data-stayio-theme="dark"] .x-btn-disabled .x-btn-inner,
+html[data-stayio-theme="dark"] .x-btn-disabled .x-btn-icon-el,
+html[data-stayio-theme="dark"] .x-item-disabled {
+    color: #5C6E82 !important;
+    opacity: 1;
+}
+
+html[data-stayio-theme="dark"] .x-btn-disabled {
+    background-color: #16202C;
+    border-color: #223046;
+}
+
+/* The primary action keeps its orange fill in both themes. */
+html[data-stayio-theme="dark"] .stayio-btn-primary,
+html[data-stayio-theme="dark"] .stayio-btn-primary.x-btn-over {
+    background-color: var(--stayio-orange) !important;
+    border-color: var(--stayio-orange-dark) !important;
+}
+
+html[data-stayio-theme="dark"] .stayio-btn-primary .x-btn-inner,
+html[data-stayio-theme="dark"] .stayio-btn-primary .x-btn-icon-el {
+    color: #2B1D08 !important;
+}
+
+/* --- Grids ----------------------------------------------------------------- */
+
+html[data-stayio-theme="dark"] .x-grid-body,
+html[data-stayio-theme="dark"] .x-grid-view,
+html[data-stayio-theme="dark"] .x-grid-item-container {
+    background: var(--stayio-surface);
+    border-color: var(--stayio-border);
+}
+
+html[data-stayio-theme="dark"] .x-column-header,
+html[data-stayio-theme="dark"] .x-column-header-default {
+    background: var(--stayio-surface-hi);
+    background-image: none;
+    border-color: var(--stayio-border);
+}
+
+html[data-stayio-theme="dark"] .x-column-header-text,
+html[data-stayio-theme="dark"] .x-column-header-text-inner {
+    color: var(--stayio-text);
+}
+
+html[data-stayio-theme="dark"] .x-column-header-over,
+html[data-stayio-theme="dark"] .x-column-header-sort-ASC,
+html[data-stayio-theme="dark"] .x-column-header-sort-DESC {
+    background: #2B3D55;
+}
+
+html[data-stayio-theme="dark"] .x-grid-cell,
+html[data-stayio-theme="dark"] .x-grid-td {
+    background: transparent;
+    border-color: var(--stayio-border);
+    color: var(--stayio-text);
+}
+
+html[data-stayio-theme="dark"] .x-grid-cell-inner {
+    color: var(--stayio-text);
+}
+
+/* Zebra striping has to be subtler than in the light theme: the same 4%
+   step that reads as a gentle band on white reads as a stripe on dark. */
+html[data-stayio-theme="dark"] .x-grid-item-alt .x-grid-cell {
+    background: var(--stayio-surface-alt);
+}
+
+html[data-stayio-theme="dark"] .x-grid-item-over .x-grid-cell {
+    background: #22314599;
+}
+
+html[data-stayio-theme="dark"] .x-grid-item-selected .x-grid-cell {
+    background: #26405E;
+}
+
+html[data-stayio-theme="dark"] .x-grid-item-focused .x-grid-cell-inner::before {
+    border-color: var(--stayio-orange);
+}
+
+/* Row tints. These carry meaning, so they keep their hue and lose their
+   lightness rather than being dropped. */
+html[data-stayio-theme="dark"] .stayio-row-warning .x-grid-cell { background: #33240F; }
+html[data-stayio-theme="dark"] .stayio-row-critical .x-grid-cell { background: #331A18; }
+html[data-stayio-theme="dark"] .stayio-row-reversed .x-grid-cell-inner { color: #6F8299 !important; }
+
+html[data-stayio-theme="dark"] .x-grid-empty {
+    background: var(--stayio-surface);
+    color: var(--stayio-muted);
+}
+
+/* --- Tabs ------------------------------------------------------------------ */
+
+html[data-stayio-theme="dark"] .x-tab-bar,
+html[data-stayio-theme="dark"] .x-tab-bar-default {
+    background: var(--stayio-surface-alt);
+    border-color: var(--stayio-border);
+}
+
+html[data-stayio-theme="dark"] .x-tab-bar-body {
+    background: transparent;
+    border-color: var(--stayio-border);
+}
+
+html[data-stayio-theme="dark"] .x-tab,
+html[data-stayio-theme="dark"] .x-tab-default {
+    background: var(--stayio-surface);
+    background-image: none;
+    border-color: var(--stayio-border);
+}
+
+html[data-stayio-theme="dark"] .x-tab-inner,
+html[data-stayio-theme="dark"] .x-tab-inner-default {
+    color: var(--stayio-muted);
+}
+
+html[data-stayio-theme="dark"] .x-tab-active {
+    background: var(--stayio-surface-hi);
+    border-bottom-color: var(--stayio-orange);
+}
+
+html[data-stayio-theme="dark"] .x-tab-active .x-tab-inner {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+html[data-stayio-theme="dark"] .x-tab-over .x-tab-inner { color: var(--stayio-text); }
+
+/* --- Form fields ----------------------------------------------------------- */
+
+html[data-stayio-theme="dark"] .x-form-text,
+html[data-stayio-theme="dark"] .x-form-field,
+html[data-stayio-theme="dark"] .x-form-textarea {
+    background-color: var(--stayio-field) !important;
+    background-image: none;
+    border-color: var(--stayio-border);
+    color: var(--stayio-text);
+}
+
+html[data-stayio-theme="dark"] .x-form-text-default::placeholder,
+html[data-stayio-theme="dark"] .x-form-empty-field {
+    color: #5F7387;
+}
+
+html[data-stayio-theme="dark"] .x-form-item-label,
+html[data-stayio-theme="dark"] .x-form-item-label-inner,
+html[data-stayio-theme="dark"] .x-form-cb-label {
+    color: var(--stayio-text);
+}
+
+html[data-stayio-theme="dark"] .x-form-focus,
+html[data-stayio-theme="dark"] .x-field-form-focus,
+html[data-stayio-theme="dark"] .x-form-text-wrap-default.x-form-trigger-wrap-focus {
+    border-color: var(--stayio-orange);
+}
+
+html[data-stayio-theme="dark"] .x-form-trigger,
+html[data-stayio-theme="dark"] .x-form-trigger-default {
+    background-color: var(--stayio-surface-hi);
+    background-image: none;
+    border-color: var(--stayio-border);
+    color: var(--stayio-text);
+}
+
+/* Checkboxes: Triton draws these as a light sprite, so the box needs its own
+   ground or it disappears against the field. */
+html[data-stayio-theme="dark"] .x-form-checkbox,
+html[data-stayio-theme="dark"] .x-form-radio {
+    background-color: var(--stayio-field);
+    border: 1px solid var(--stayio-border);
+    border-radius: 2px;
+}
+
+html[data-stayio-theme="dark"] .x-form-cb-checked .x-form-checkbox {
+    background-color: var(--stayio-orange);
+    border-color: var(--stayio-orange-dark);
+}
+
+/* --- Combo drop-downs and menus -------------------------------------------- */
+
+html[data-stayio-theme="dark"] .x-boundlist,
+html[data-stayio-theme="dark"] .x-menu,
+html[data-stayio-theme="dark"] .x-menu-body {
+    background: var(--stayio-surface-alt);
+    border-color: var(--stayio-border);
+    color: var(--stayio-text);
+}
+
+html[data-stayio-theme="dark"] .x-boundlist-item { color: var(--stayio-text); }
+
+html[data-stayio-theme="dark"] .x-boundlist-item-over,
+html[data-stayio-theme="dark"] .x-menu-item-active .x-menu-item-link {
+    background: var(--stayio-surface-hi);
+}
+
+html[data-stayio-theme="dark"] .x-boundlist-selected { background: #26405E; }
+
+html[data-stayio-theme="dark"] .x-menu-item-text { color: var(--stayio-text); }
+
+/* --- Windows and dialogs --------------------------------------------------- */
+
+html[data-stayio-theme="dark"] .x-window,
+html[data-stayio-theme="dark"] .x-window-default {
+    background: var(--stayio-surface);
+    border-color: var(--stayio-border);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .55);
+}
+
+html[data-stayio-theme="dark"] .x-window-header,
+html[data-stayio-theme="dark"] .x-window-header-default {
+    background: var(--stayio-navy-dark);
+    border-color: var(--stayio-border);
+}
+
+html[data-stayio-theme="dark"] .x-window-header-title .x-title-text {
+    color: #FFFFFF;
+}
+
+html[data-stayio-theme="dark"] .x-window-body,
+html[data-stayio-theme="dark"] .x-window-body-default {
+    background: var(--stayio-surface);
+    border-color: var(--stayio-border);
+    color: var(--stayio-text);
+}
+
+html[data-stayio-theme="dark"] .x-message-box .x-window-body { background: var(--stayio-surface); }
+
+html[data-stayio-theme="dark"] .x-msg-box-info,
+html[data-stayio-theme="dark"] .x-msg-box-question,
+html[data-stayio-theme="dark"] .x-msg-box-warning,
+html[data-stayio-theme="dark"] .x-msg-box-error {
+    color: var(--stayio-text);
+}
+
+/* --- Masks and loading ----------------------------------------------------- */
+
+html[data-stayio-theme="dark"] .x-mask {
+    background: rgba(9, 15, 22, .62);
+}
+
+html[data-stayio-theme="dark"] .x-mask-msg {
+    background: var(--stayio-surface-alt);
+    border-color: var(--stayio-border);
+    color: var(--stayio-text);
+}
+
+html[data-stayio-theme="dark"] .x-mask-msg-text { color: var(--stayio-text); }
+
+/* --- Splitters, borders, scrollbars ---------------------------------------- */
+
+html[data-stayio-theme="dark"] .x-splitter {
+    background: var(--stayio-border);
+}
+
+html[data-stayio-theme="dark"] .x-splitter-active { background: var(--stayio-orange); }
+
+html[data-stayio-theme="dark"] .x-docked-top,
+html[data-stayio-theme="dark"] .x-docked-bottom,
+html[data-stayio-theme="dark"] .x-docked-left,
+html[data-stayio-theme="dark"] .x-docked-right {
+    border-color: var(--stayio-border);
+}
+
+/* Default scrollbars stay light on a dark page in Chromium; this repaints
+   them rather than leaving a bright strip down the side of every grid. */
+html[data-stayio-theme="dark"] * {
+    scrollbar-color: #35485F var(--stayio-canvas);
+}
+
+html[data-stayio-theme="dark"] ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+}
+
+html[data-stayio-theme="dark"] ::-webkit-scrollbar-track { background: var(--stayio-canvas); }
+
+html[data-stayio-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: #35485F;
+    border-radius: 6px;
+    border: 2px solid var(--stayio-canvas);
+}
+
+html[data-stayio-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #465D78; }
+
+/* --- Brand layer components ------------------------------------------------ */
+
+html[data-stayio-theme="dark"] .stayio-appheader {
+    background: linear-gradient(90deg, var(--stayio-navy-deep) 0%, #16283C 100%);
+}
+
+html[data-stayio-theme="dark"] .dash-kpi,
+html[data-stayio-theme="dark"] .dash-card,
+html[data-stayio-theme="dark"] .na-card,
+html[data-stayio-theme="dark"] .stayio-placeholder {
+    background: var(--stayio-surface);
+    border-color: var(--stayio-border);
+}
+
+html[data-stayio-theme="dark"] .dash-kpi-value,
+html[data-stayio-theme="dark"] .na-value,
+html[data-stayio-theme="dark"] .dash-card-title,
+html[data-stayio-theme="dark"] .stayio-section-title,
+html[data-stayio-theme="dark"] .stayio-placeholder-title {
+    color: var(--stayio-navy);
+}
+
+html[data-stayio-theme="dark"] .stayio-statbar,
+html[data-stayio-theme="dark"] .stayio-folio-header {
+    background: var(--stayio-surface-alt);
+    border-color: var(--stayio-border);
+}
+
+html[data-stayio-theme="dark"] .stayio-folio-grid b { color: var(--stayio-text); }
+
+html[data-stayio-theme="dark"] .na-table td { border-color: var(--stayio-border); }
+
+html[data-stayio-theme="dark"] .na-ok {
+    background: #14261B;
+    color: #86D4A5;
+}
+
+html[data-stayio-theme="dark"] .na-blocked {
+    background: #33240F;
+    color: #F3C77E;
+}
+
+html[data-stayio-theme="dark"] .stayio-pay-due {
+    background: var(--stayio-orange-soft);
+    color: var(--stayio-text);
+}
+
+/* Status pills are already coloured fills; only the neutral one needs a
+   dark-appropriate ground. */
+html[data-stayio-theme="dark"] .stayio-status-normal,
+html[data-stayio-theme="dark"] .stayio-pill.stayio-status-normal {
+    background: #26364A;
+    color: #B9CADC;
+}
+
+/* --- Login ----------------------------------------------------------------- */
+
+html[data-stayio-theme="dark"] .stayio-login-card {
+    background: var(--stayio-surface);
+    border-color: var(--stayio-border);
+    box-shadow: 0 20px 56px rgba(0, 0, 0, .6);
+}
+
+/* --- The theme toggle itself ----------------------------------------------- */
+
+.stayio-theme-toggle .x-btn-icon-el {
+    font-size: 15px;
+    color: var(--stayio-orange) !important;
+}

@@ -34,11 +34,69 @@ Ext.define('Stayio.view.main.MainController', {
      * lookupReference and child queries are safe.
      */
     onAfterRender: function () {
+        this.syncThemeToggle();
+
         if (Stayio.util.Session.isAuthenticated()) {
             this.enterWorkspace();
         } else {
             this.showLogin();
         }
+    },
+
+    // -- Theme ---------------------------------------------------------------
+
+    /**
+     * Current theme, read from the document rather than tracked separately.
+     *
+     * index.html stamps the attribute before the first paint, so the DOM is
+     * already the source of truth; keeping a second copy in the controller
+     * would only create something to fall out of step.
+     */
+    currentTheme: function () {
+        return document.documentElement.getAttribute('data-stayio-theme') === 'dark'
+            ? 'dark' : 'light';
+    },
+
+    onToggleTheme: function () {
+        var next = this.currentTheme() === 'dark' ? 'light' : 'dark';
+
+        document.documentElement.setAttribute('data-stayio-theme', next);
+
+        try {
+            window.localStorage.setItem('stayio.theme', next);
+        } catch (e) {
+            // Private browsing refuses to store. The theme still applies for
+            // this session; it simply will not be remembered.
+        }
+
+        this.syncThemeToggle();
+
+        /*
+         * Charts paint to a canvas, so they keep the old theme's colours until
+         * something redraws them. Re-rendering the dashboard is the only place
+         * this matters — every other module is DOM and restyles itself.
+         */
+        var dashboard = Ext.ComponentQuery.query('stayio-dashboard')[0];
+
+        if (dashboard && dashboard.getController()) {
+            dashboard.getController().load();
+        }
+    },
+
+    /**
+     * Label the button with the action, not the state: the icon shows what you
+     * will get, which is what people actually reach for.
+     */
+    syncThemeToggle: function () {
+        var button = this.getView().down('#themeToggle'),
+            dark = this.currentTheme() === 'dark';
+
+        if (!button) {
+            return;
+        }
+
+        button.setIconCls(dark ? 'x-fa fa-sun' : 'x-fa fa-moon');
+        button.setTooltip(dark ? 'Switch to the light theme' : 'Switch to the dark theme');
     },
 
     // -- Session transitions -------------------------------------------------
