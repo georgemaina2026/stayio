@@ -18,6 +18,38 @@ declare(strict_types=1);
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $root = dirname(__DIR__);
 
+/*
+ * Redirect a subdirectory-style URL back to the root.
+ *
+ * Requesting /stayio/ used to fall through to the SPA handler below, which
+ * served index.html from a URL one level deeper than the file actually lives.
+ * The browser then resolved the relative <script src="ext/build/..."> against
+ * /stayio/, got a 404 for the framework, and the next inline script died with
+ * "Uncaught ReferenceError: Ext is not defined" — a message pointing at the
+ * wrong file and saying nothing about the real cause.
+ *
+ * This redirects rather than rewrites. Rewriting means the path has to be
+ * corrected in two independent places — here for static files, and again in
+ * Core\Request, which reads REQUEST_URI directly and would otherwise find no
+ * route for /stayio/api/... . Two sources of truth for one path is how the
+ * static assets and the API end up disagreeing about where the app lives.
+ *
+ * The dev server always serves from the project root, so the root is the only
+ * correct base. A genuine subdirectory deployment behind Apache sets
+ * STAYIO_BASE_PATH instead, which Core\Request honours.
+ */
+$strayPrefixes = ['/stayio', '/Stayio', '/stayio-dev'];
+
+foreach ($strayPrefixes as $prefix) {
+    if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
+        $target = substr($path, strlen($prefix));
+
+        header('Location: ' . ($target === '' ? '/' : $target), true, 301);
+
+        return true;
+    }
+}
+
 // The SSE stream is a real file and must be reached directly, not via the
 // front controller, whose single-response lifecycle would fight it.
 if (preg_match('#^/api/Stream/kds\.php$#', $path) === 1) {

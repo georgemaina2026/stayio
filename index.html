@@ -96,31 +96,75 @@
         window.__stayioErrors.push('unhandled rejection: ' + String(event.reason));
     });
 
-    // If the viewport has not rendered a few seconds after load, surface the
-    // reason over the splash rather than leaving it spinning indefinitely.
-    window.setTimeout(function () {
+    /**
+     * Show a startup failure over the splash, immediately.
+     *
+     * Separated out so a known cause can be reported the moment it is detected
+     * rather than waiting for the watchdog: six seconds of a spinner followed by
+     * a stack-trace line number is a much worse explanation than one sentence
+     * naming the actual problem.
+     *
+     * @param {String} message Plain text; newlines are honoured.
+     */
+    window.__stayioFatal = function (message) {
         var splash = document.getElementById('stayio-splash');
 
-        if (!splash) {
+        if (!splash || document.getElementById('stayio-fatal')) {
             return;
         }
 
-        var report = window.__stayioErrors.length
-            ? window.__stayioErrors.join('<br>')
-            : 'The application did not start. Check the browser console.';
-
         var box = document.createElement('div');
 
+        box.id = 'stayio-fatal';
         box.style.cssText = 'position:absolute;bottom:70px;left:50%;transform:translateX(-50%);' +
             'max-width:80%;padding:12px 16px;border-radius:6px;background:rgba(196,54,47,.94);' +
-            'color:#fff;font:12px/1.5 Consolas,monospace;text-align:left;';
-        box.innerHTML = '<b>Startup failed</b><br>' + report;
+            'color:#fff;font:12px/1.5 Consolas,monospace;text-align:left;white-space:pre-wrap;';
+
+        // textContent, not innerHTML: the message can carry a URL from the
+        // address bar, and that is attacker-controlled input.
+        box.textContent = 'Startup failed\n\n' + message;
+
         splash.appendChild(box);
+    };
+
+    // If the viewport has not rendered a few seconds after load, surface
+    // whatever was collected rather than leaving the splash spinning.
+    window.setTimeout(function () {
+        window.__stayioFatal(
+            window.__stayioErrors.length
+                ? window.__stayioErrors.join('\n')
+                : 'The application did not start. Check the browser console.'
+        );
     }, 6000);
 </script>
 
 <script src="ext/build/ext-all-debug.js"></script>
 <script>
+    /*
+     * Confirm the framework arrived before touching it.
+     *
+     * The script above is a relative path, so it only resolves when this page is
+     * served from the directory it actually lives in. Reached from a deeper URL
+     * it 404s, and every line below then failed with "Uncaught ReferenceError:
+     * Ext is not defined" — which points at this file and gives no hint that the
+     * real problem is the URL the page was opened from.
+     */
+    if (typeof Ext === 'undefined') {
+        window.__stayioFatal(
+            'The ExtJS framework did not load.\n\n'
+            + 'Expected at:  '
+            + new URL('ext/build/ext-all-debug.js', document.baseURI).href
+            + '\nPage opened from:  ' + window.location.href
+            + '\n\nIf that first path looks one level too deep, this page was opened '
+            + 'from a subdirectory. Stayio is served from the site root:\n  '
+            + window.location.protocol + '//' + window.location.host + '/'
+            + '\n\nIf the path is correct, the framework is not on disk. Stage it with:'
+            + '\n  cp -r ../ext-7.7.0 ext'
+        );
+
+        throw new Error('Stayio: ExtJS did not load; startup halted.');
+    }
+
     // Map the Stayio namespace onto app/ so Ext.Loader can resolve classes by
     // name in development. The production build resolves these at compile time.
     Ext.Loader.setConfig({
