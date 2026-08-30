@@ -202,9 +202,21 @@ If you see this, `local.php` is missing or unedited:
 {"success":false,"error":"A unique JWT signing secret must be configured before this host can issue tokens..."}
 ```
 
-For the POS, do the same with `pos/api/conn.php` (it reads
-`POS_DB_*`) and copy `pos/api/config/mpesa.php.example` to `mpesa.php` with your
-Daraja credentials.
+The POS needs the same treatment, for the same reason:
+
+```bash
+cp pos/api/config/local.example.php pos/api/config/local.php
+```
+
+Set at least the password for the `pos_app` account there. **There is no
+fallback**: `conn.php` deliberately ships without a default password, because a
+default would be one published in the repository and used on precisely the
+hosts that cannot set an environment variable. If it is missing the POS answers
+in plain text saying so, rather than failing as a blank 500.
+
+Create the account itself with `tools/pos-db-user.sh`, and copy
+`pos/api/config/mpesa.php.example` to `mpesa.php` with your Daraja credentials
+if you are taking M-Pesa.
 
 ---
 

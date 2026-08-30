@@ -16,11 +16,79 @@
  * live on the same MySQL server.
  */
 
-$HostName     = getenv('POS_DB_HOST') ?: '127.0.0.1';
-$DatabaseName = getenv('POS_DB_NAME') ?: 'protech_pos';
-$HostUser     = getenv('POS_DB_USER') ?: 'pos_app';
-$HostPass     = getenv('POS_DB_PASS') ?: 'Pos_App_2026';
-$HostPort     = getenv('POS_DB_PORT') ?: '3306';
+/*
+ * Settings come from pos/api/config/local.php first, then the environment.
+ *
+ * The config file exists because cPanel gives PHP no environment at all, so a
+ * getenv()-only arrangement silently falls back to whatever default is written
+ * here — and a default password in a file that ships with the source is a
+ * published password. The main API reads api/config/local.php for the same
+ * reason.
+ *
+ * Everything except the password keeps a working default: a host, a database
+ * name and a user name are not secrets. The password deliberately has none.
+ */
+$posLocal = [];
+$posLocalFile = __DIR__ . '/config/local.php';
+
+if (is_file($posLocalFile)) {
+    $posLoaded = require $posLocalFile;
+    $posLocal  = is_array($posLoaded) ? $posLoaded : [];
+}
+
+if (!function_exists('pos_db_setting')) {
+    /**
+     * config/local.php wins over the environment, which wins over the default.
+     *
+     * @param  array       $local   Values from config/local.php.
+     * @param  string      $key     Key within that file.
+     * @param  string      $env     Environment variable to fall back to.
+     * @param  string|null $default Used when neither is set; null means required.
+     * @return string|null
+     */
+    function pos_db_setting(array $local, string $key, string $env, ?string $default = null): ?string
+    {
+        if (isset($local[$key]) && $local[$key] !== '') {
+            return (string) $local[$key];
+        }
+
+        $value = getenv($env);
+
+        return ($value !== false && $value !== '') ? $value : $default;
+    }
+}
+
+$HostName     = pos_db_setting($posLocal, 'host', 'POS_DB_HOST', '127.0.0.1');
+$DatabaseName = pos_db_setting($posLocal, 'database', 'POS_DB_NAME', 'protech_pos');
+$HostUser     = pos_db_setting($posLocal, 'username', 'POS_DB_USER', 'pos_app');
+$HostPass     = pos_db_setting($posLocal, 'password', 'POS_DB_PASS');
+$HostPort     = pos_db_setting($posLocal, 'port', 'POS_DB_PORT', '3306');
+
+if ($HostPass === null) {
+    /*
+     * Refuse rather than guess. A hardcoded fallback here would be a password
+     * anyone can read in the repository, and it would be used on exactly the
+     * hosts that cannot set an environment variable.
+     *
+     * Said in plain text because conn.php is included by endpoints that return
+     * JSON and by ones that return HTML, and a bare 500 gives whoever is
+     * setting the system up nothing to work with.
+     */
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=utf-8');
+
+    $posMessage = [
+        'The POS database password is not configured.',
+        '',
+        'Copy pos/api/config/local.example.php to pos/api/config/local.php',
+        "and set the password for the '" . $HostUser . "' account, or set",
+        'POS_DB_PASS in the environment.',
+        '',
+        'Create the account itself with tools/pos-db-user.sh.',
+    ];
+
+    exit(implode(PHP_EOL, $posMessage) . PHP_EOL);
+}
 
 // PHP 8.1+ makes mysqli throw on query errors by default, which turns any SQL
 // error into an empty 500. The POS endpoints and the legacy function libraries

@@ -176,6 +176,9 @@ echo "==> Copying the POS subsystem"
 mkdir -p "$DIST/pos"
 cp -r "$HERE/pos/." "$DIST/pos/"
 rm -f "$DIST/pos/api/config/mpesa.php"
+# Same reasoning as api/config/local.php: this host's POS credentials
+# must not travel with the release. The target copies the example.
+rm -f "$DIST/pos/api/config/local.php"
 rm -rf "$DIST/pos/api/logs"
 mkdir -p "$DIST/pos/api/logs"
 

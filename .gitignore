@@ -19,6 +19,11 @@ ext/
 # POS M-Pesa Daraja credentials. Real values must never be committed;
 # copy pos/api/config/mpesa.php.example and fill it in per environment.
 pos/api/config/mpesa.php
+
+# POS database credentials for this host. conn.php has no fallback
+# password on purpose, so this file (or POS_DB_PASS) is what makes the
+# POS connect; copy pos/api/config/local.example.php.
+pos/api/config/local.php
 pos/api/logs/
 
 # Local SQLyog/mysqldump snapshots of the live database. These contain
