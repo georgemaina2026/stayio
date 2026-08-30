@@ -70,12 +70,34 @@ over localhost and fatal over shared hosting — the POS deployment stalled on
 exactly this, taking so long to pull the framework that the boot watchdog fired
 before the app had started. The production build collapses it into one bundle.
 
-If the script complains that `ext/` is missing, stage the SDK first — it is
-gitignored because it is 500MB:
+The script checks its own prerequisites first and refuses rather than producing
+a broken bundle. Two things it may ask for:
+
+**`ext/` must hold the SDK, not the runtime.** It is gitignored (~500MB), and
+development only ever loads `ext/build/`, so it is easy to have an `ext/` that
+runs the app perfectly and cannot build it. Stage the full SDK:
 
 ```bash
 cp -r ../ext-7.7.0 ext
 ```
+
+The SDK is a superset of the runtime, so development keeps working afterwards.
+The version must match the one `workspace.json` declares (7.7.0.31); the script
+compares them and stops if they differ, because building against different
+sources than you develop against is how a production-only bug gets made.
+
+**Sencha Cmd must be on PATH.** On Windows that is usually
+`~/bin/Sencha/Cmd`.
+
+The build ends with a set of checks on its own output — that `index.html` is
+non-empty, that it loads a script, and that no unresolved `${...}` property
+reached the file names. These exist because Sencha Cmd will write a **zero-byte
+index.html and still report success**, which on the server looks exactly like a
+correctly deployed blank page.
+
+If `zip` is not installed the script falls back to PowerShell's
+`Compress-Archive`, then to `tar.gz`. Whichever it used, it prints the path of
+the archive it wrote.
 
 ---
 

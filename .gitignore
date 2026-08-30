@@ -27,3 +27,9 @@ pos/api/logs/
 sql/stayio.sql
 sql/*-backup.sql
 sql/*.dump.sql
+
+# Release output. Both are produced by tools/build-release.sh from committed
+# sources, and the archive alone is several megabytes.
+dist/
+stayio-*.zip
+stayio-*.tar.gz

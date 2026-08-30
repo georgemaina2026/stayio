@@ -14,7 +14,17 @@
 
     "framework": "ext",
     "toolkit": "classic",
-    "theme": "stayio-theme",
+    /*
+     * theme-triton is what development mode loads directly in index.html,
+     * so the build must name the same one or production would render
+     * against a different base than everything was styled against.
+     *
+     * This previously read "stayio-theme", which is not a Sencha package
+     * at all — it is resources/css/stayio-theme.css, a plain override
+     * layer loaded on top. Sencha Cmd cannot resolve a CSS file as a
+     * theme and stopped with "Cannot satisfy requirements".
+     */
+    "theme": "theme-triton",
 
     "requires": [
         "font-awesome",
@@ -24,8 +34,16 @@
 
     "indexHtmlPath": "index.html",
 
+    /*
+     * pos/app carries the ProtechPos namespace — the Protech POS embedded
+     * whole as the POS module. Development resolves it through
+     * Ext.Loader.paths in index.html, but the compiler reads only this
+     * list, so without the second entry a production build cannot find
+     * ProtechPos.* and stops at "Requirement had no matching files".
+     */
     "classpath": [
-        "${app.dir}/app"
+        "${app.dir}/app",
+        "${app.dir}/pos/app"
     ],
 
     /*
@@ -74,12 +92,30 @@
         }
     ],
 
+    /*
+     * Order matters, and it is not the same as the page source order.
+     *
+     * Development links the Sencha theme first and the brand layer after,
+     * so the brand wins. A production build injects no stylesheet links at
+     * all: the microloader fetches this list at runtime and appends it,
+     * which lands the theme AFTER anything linked statically in the page.
+     * With the brand files left as page links the theme overrode them and
+     * the built app came up unstyled.
+     *
+     * Listing them here, after the theme bundle, restores the intended
+     * cascade in both modes.
+     */
     "css": [
         {
             "path": "${build.out.css.path}",
             "bundle": true,
             "exclude": ["fashion"]
-        }
+        },
+        { "path": "pos/resources/css/fa.css" },
+        { "path": "pos/resources/css/pos.css" },
+        { "path": "resources/css/stayio-theme.css" },
+        { "path": "resources/css/stayio-kds.css" },
+        { "path": "resources/css/stayio-dashboard-dark.css" }
     ],
 
     "resources": [
@@ -95,6 +131,14 @@
     },
 
     "production": {
+        /*
+         * The build uses its own page. index.html stays the development
+         * entry point: it loads the framework with a plain script tag and
+         * resolves classes through Ext.Loader, neither of which belongs in
+         * a compiled bundle.
+         */
+        "indexHtmlPath": "index.prod.html",
+
         "output": {
             "appCache": {
                 "enable": false
@@ -125,11 +169,15 @@
         "css": "bootstrap.css"
     },
 
+    /*
+     * Only "base" is set. The manifest and bundle paths previously named
+     * ${build.id}, which is not a property Sencha Cmd defines — it reached
+     * the microloader template unresolved and the build died with
+     * "can't parse argument number: build.id" while writing index.html.
+     * Cmd's own defaults already fingerprint these files.
+     */
     "output": {
         "base": "${workspace.build.dir}/${build.environment}/${app.name}",
-        "page": "index.html",
-        "manifest": "${build.id}.json",
-        "js": "${build.id}/app.js",
         "appCache": {
             "enable": false
         }
@@ -147,5 +195,19 @@
         }
     },
 
-    "id": "stayio-hms-7f3c1e90"
+    /*
+     * Theme image slicing off.
+     *
+     * Slicing pre-renders gradients and rounded corners as sprite images
+     * for browsers that cannot draw them in CSS — that is Internet
+     * Explorer 8 and 9, which this app does not target. It is not free:
+     * the slicer renders a sample page in a headless browser, and here it
+     * died with "Coordinate out of bounds!" once the brand stylesheets
+     * joined the manifest, failing a build whose actual output was fine.
+     *
+     * The sibling apps in this workspace disable it for the same reason.
+     */
+    "slicer": null,
+
+    "id": "f2f4fc0d-a6d7-4168-8d75-52aefd72a49d"
 }

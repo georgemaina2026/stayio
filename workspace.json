@@ -1,0 +1,33 @@
+{
+    /**
+     * Sencha Cmd needs this file to resolve the framework. Without it the
+     * production build stops at "Unable to load required framework: ext@null",
+     * because app.json names the framework ("ext") but nothing says where it
+     * lives or which version to expect.
+     *
+     * ext/ is gitignored — it is roughly half a gigabyte — so this file is the
+     * only committed record of what the build expects to find there. Stage it
+     * with the matching SDK before building:
+     *
+     *     cp -r ../ext-7.7.0 ext
+     *
+     * Note that the SDK is required, not the trimmed ext/build/ runtime that
+     * development mode loads: a build needs the framework sources under
+     * classic/ and the Cmd support files under cmd/.
+     */
+    "frameworks": {
+        "ext": {
+            "path": "ext",
+            "version": "7.7.0.31"
+        }
+    },
+
+    "build": {
+        "dir": "${workspace.dir}/build"
+    },
+
+    "packages": {
+        "dir": "${workspace.dir}/packages/local,${workspace.dir}/packages",
+        "extract": "${workspace.dir}/packages/remote"
+    }
+}

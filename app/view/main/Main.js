@@ -23,6 +23,39 @@ Ext.define('Stayio.view.main.Main', {
         'Ext.toolbar.Toolbar'
     ],
 
+    /*
+     * Every module view, listed so the production build contains them.
+     *
+     * They are opened with Ext.require at first navigation, from the `modules`
+     * array below. Sencha Cmd cannot see through that: the class names are
+     * strings in a data structure, not a declared dependency, so it compiled a
+     * bundle without a single module in it. At runtime Ext.Loader then tried to
+     * fetch the .js files, which do not exist in a build, and the server
+     * answered with index.html — "Uncaught SyntaxError: Unexpected token '<'",
+     * on a page that otherwise looked fine until you clicked something.
+     *
+     * `uses` rather than `requires` so the class graph stays acyclic and the
+     * shell can still be created before the modules resolve.
+     */
+    uses: [
+        'Stayio.view.dashboard.Dashboard',
+        'Stayio.view.frontdesk.FrontDeskPanel',
+        'Stayio.view.rooms.RoomGrid',
+        'Stayio.view.pos.PosWorkspace',
+        'Stayio.view.kds.KdsBoard',
+        'Stayio.view.housekeeping.TaskBoard',
+        'Stayio.view.inventory.StockGrid',
+        'Stayio.view.accounting.AccountingPanel',
+        'Stayio.view.purchasing.PurchasingPanel',
+        'Stayio.view.customers.CustomersPanel',
+        'Stayio.view.events.EventsPanel',
+        'Stayio.view.laundry.LaundryPanel',
+        'Stayio.view.integrations.IntegrationsPanel',
+        'Stayio.view.nightaudit.NightAuditPanel',
+        'Stayio.view.audit.AuditTrail',
+        'Stayio.view.admin.UserManager'
+    ],
+
     controller: 'main',
 
     layout: 'card',

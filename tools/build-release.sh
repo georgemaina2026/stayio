@@ -24,11 +24,59 @@ echo "==> Stayio release $VERSION"
 
 # --- Preflight -------------------------------------------------------------
 
-if [ ! -d "$HERE/ext" ]; then
-    echo "!!  ext/ is missing. It is gitignored; stage the SDK first:" >&2
+# ext/ must be the SDK, not the trimmed runtime.
+#
+# Development mode only ever loads ext/build/, so it is easy to end up with an
+# ext/ that contains build/ and nothing else — the app runs perfectly and the
+# build then fails with "Unable to load required framework: ext@null", which
+# does not obviously point back to here. Checking for the directory is not
+# enough; check for the parts only the SDK carries.
+if [ ! -d "$HERE/ext" ] || [ ! -f "$HERE/ext/package.json" ] || [ ! -d "$HERE/ext/cmd" ]; then
+    if [ -d "$HERE/ext/build" ] && [ ! -f "$HERE/ext/package.json" ]; then
+        echo "!!  ext/ holds only the prebuilt runtime that development mode loads." >&2
+        echo "!!  A production build needs the full SDK: framework sources under" >&2
+        echo "!!  classic/ and Cmd support files under cmd/." >&2
+    else
+        echo "!!  ext/ is missing or incomplete. It is gitignored (~500MB)." >&2
+    fi
+    echo "!!" >&2
+    echo "!!  Stage the SDK named in workspace.json:" >&2
     echo "!!      cp -r ../ext-7.7.0 ext" >&2
+    echo "!!" >&2
+    echo "!!  The SDK is a superset of the runtime, so development mode keeps" >&2
+    echo "!!  working afterwards." >&2
     exit 1
 fi
+
+if [ ! -f "$HERE/workspace.json" ]; then
+    echo "!!  workspace.json is missing — Sencha Cmd cannot resolve the framework" >&2
+    echo "!!  without it and fails with \"ext@null\"." >&2
+    exit 1
+fi
+
+# A framework version other than the one workspace.json declares builds against
+# different sources than development runs against, which is how a bug that only
+# appears in production gets made.
+# Read both versions without sed backreferences: pull the quoted value out
+# with grep -o, which keeps this readable and avoids escaping the pattern
+# through two layers.
+ext_version() {
+    sed 's://.*::' "$1" | grep -A3 '"ext"' | grep '"version"'          | grep -o '[0-9][0-9.]*' | head -1
+}
+
+WANT=$(ext_version "$HERE/workspace.json")
+HAVE=$(grep -m1 '"version"' "$HERE/ext/package.json" | grep -o '[0-9][0-9.]*' | head -1)
+
+if [ -n "$WANT" ] && [ -n "$HAVE" ] && [ "$WANT" != "$HAVE" ]; then
+    echo "!!  Framework version mismatch:" >&2
+    echo "!!      workspace.json expects $WANT" >&2
+    echo "!!      ext/ provides         $HAVE" >&2
+    echo "!!  Stage the matching SDK, or update workspace.json if the move is" >&2
+    echo "!!  deliberate." >&2
+    exit 1
+fi
+
+echo "==> Framework: ext $HAVE"
 
 if ! command -v sencha >/dev/null 2>&1; then
     echo "!!  Sencha Cmd is not on PATH." >&2
@@ -41,11 +89,36 @@ fi
 rm -rf "$DIST"
 mkdir -p "$DIST"
 
+# Clear the previous Sencha output too. A failed build leaves partial
+# artifacts behind, and the copy step below cannot tell them from fresh
+# ones - an earlier run here shipped directories literally named
+# "${build.id}" that a broken config had produced.
+rm -rf "$HERE/build/production"
+
 # --- Frontend --------------------------------------------------------------
 
 echo "==> Building the frontend (sencha app build production)"
 cd "$HERE"
-sencha app build production
+
+# Sencha Cmd reports some failures as an [ERR] line while still exiting 0, so
+# set -e alone will not stop the script — it would go on to package a dist/
+# with no application in it. Check the log as well as the exit status.
+BUILD_LOG="$HERE/build-release.log"
+# $? after a pipeline is tee’s status, not the build’s, so carry the real
+# one out through a file. POSIX sh has no PIPESTATUS.
+STATUS_FILE="$HERE/.sencha-status"
+rm -f "$STATUS_FILE"
+set +e
+{ sencha app build production 2>&1; echo $? > "$STATUS_FILE"; } | tee "$BUILD_LOG"
+set -e
+SENCHA_STATUS=$(cat "$STATUS_FILE" 2>/dev/null || echo 1)
+rm -f "$STATUS_FILE"
+
+if [ "$SENCHA_STATUS" -ne 0 ] || grep -q '^\[ERR\]' "$BUILD_LOG"; then
+    echo "!!  The Sencha build failed. The log is at $BUILD_LOG" >&2
+    grep '^\[ERR\]' "$BUILD_LOG" >&2 || true
+    exit 1
+fi
 
 BUILT="$HERE/build/production/Stayio"
 
@@ -54,13 +127,45 @@ if [ ! -f "$BUILT/index.html" ]; then
     exit 1
 fi
 
+# An existing index.html is not the same as a working one. Sencha Cmd
+# writes a ZERO-BYTE page, with only a warning, when it cannot find the
+# element it injects the application into - so the build "succeeds" and
+# the result is a blank screen on the server. Check the content.
+if [ ! -s "$BUILT/index.html" ]; then
+    echo "!!  The built index.html is empty." >&2
+    echo "!!  Cmd could not find <script id=\"microloader\"> in the input" >&2
+    echo "!!  page named by production.indexHtmlPath in app.json." >&2
+    exit 1
+fi
+
+if ! grep -q "<script" "$BUILT/index.html"; then
+    echo "!!  The built index.html loads no script, so it cannot start." >&2
+    exit 1
+fi
+
+# Unresolved Ant properties reach the output as literal directory names.
+if ls "$BUILT" | grep -q "[$]{"; then
+    echo "!!  Unresolved build properties in the output:" >&2
+    ls "$BUILT" | grep "[$]{" >&2
+    exit 1
+fi
+
 echo "==> Copying the built frontend"
 cp -r "$BUILT/." "$DIST/"
 
 # --- Backend ---------------------------------------------------------------
 
+# Note the trailing "/." on every source below.
+#
+# "cp -r src dst" copies src INTO dst when dst already exists, giving
+# dst/src. The Sencha build emits pos/resources/css into its output (those
+# stylesheets are in the manifest), so $DIST/pos exists by the time this
+# runs and the plain form produced dist/pos/pos - burying chart.umd.min.js
+# and every POS font one level too deep. The build still reported success.
+# "src/." copies the contents and behaves the same either way.
 echo "==> Copying the API"
-cp -r "$HERE/api" "$DIST/api"
+mkdir -p "$DIST/api"
+cp -r "$HERE/api/." "$DIST/api/"
 
 # Never ship the local config: it holds this machine's credentials, and the
 # example is what the target host copies from.
@@ -68,7 +173,8 @@ rm -f "$DIST/api/config/local.php"
 rm -rf "$DIST/api/logs"
 
 echo "==> Copying the POS subsystem"
-cp -r "$HERE/pos" "$DIST/pos"
+mkdir -p "$DIST/pos"
+cp -r "$HERE/pos/." "$DIST/pos/"
 rm -f "$DIST/pos/api/config/mpesa.php"
 rm -rf "$DIST/pos/api/logs"
 mkdir -p "$DIST/pos/api/logs"
@@ -83,6 +189,29 @@ cp "$HERE/sql/01_schema.sql" "$HERE/sql/02_seed.sql" \
 echo "    (03_demo_inhouse.sql deliberately excluded — development fixture)"
 
 # --- Server configuration --------------------------------------------------
+
+# Spot-check files the app cannot start without. Every one of these has
+# been missing from a build that otherwise reported success.
+for required in \
+    "index.html" \
+    "app.js" \
+    "api/index.php" \
+    "api/bootstrap.php" \
+    "pos/api/conn.php" \
+    "pos/resources/chart.umd.min.js" \
+    "sql/01_schema.sql"
+do
+    if [ ! -s "$DIST/$required" ]; then
+        echo "!!  Missing or empty in the release: $required" >&2
+        exit 1
+    fi
+done
+
+if [ -d "$DIST/pos/pos" ] || [ -d "$DIST/api/api" ]; then
+    echo "!!  A directory was copied into itself (dist/pos/pos or"  >&2
+    echo "!!  dist/api/api). The copy steps above need src/. form." >&2
+    exit 1
+fi
 
 echo "==> Writing .htaccess"
 
@@ -176,11 +305,32 @@ cd "$DIST"
 ZIP="$HERE/stayio-$VERSION.zip"
 rm -f "$ZIP"
 
+# A single archive matters: extracting one zip in cPanel File Manager takes
+# seconds, where uploading this tree file by file over shared hosting takes
+# a very long time. Fall back through what is actually available rather
+# than leaving the user to upload 18MB of loose files.
 if command -v zip >/dev/null 2>&1; then
     zip -qr "$ZIP" .
-    echo "==> $ZIP  ($(du -h "$ZIP" | cut -f1))"
+elif command -v powershell >/dev/null 2>&1 && command -v cygpath >/dev/null 2>&1; then
+    # Git Bash paths are POSIX ("/c/apps/..."); PowerShell needs the
+    # Windows form, and rejects the other with a path-not-found error
+    # that names a path nobody wrote.
+    echo "    (zip not installed; using PowerShell Compress-Archive)"
+    WIN_DIST=$(cygpath -w "$DIST")
+    WIN_ZIP=$(cygpath -w "$ZIP")
+    powershell -NoProfile -Command "Compress-Archive -Path '$WIN_DIST\*' -DestinationPath '$WIN_ZIP' -Force" >/dev/null
+elif command -v tar >/dev/null 2>&1; then
+    ZIP="$HERE/stayio-$VERSION.tar.gz"
+    rm -f "$ZIP"
+    echo "    (no zip available; writing a tar.gz instead)"
+    tar -czf "$ZIP" .
 else
-    echo "!!  zip is not installed; dist/ is ready to upload as-is." >&2
+    echo "!!  No archiver found; dist/ is ready to upload as-is." >&2
+    ZIP=""
+fi
+
+if [ -n "$ZIP" ] && [ -f "$ZIP" ]; then
+    echo "==> $ZIP  ($(du -h "$ZIP" | cut -f1))"
 fi
 
 echo "==> dist/ is $(du -sh "$DIST" | cut -f1)"
