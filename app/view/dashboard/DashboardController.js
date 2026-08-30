@@ -344,7 +344,7 @@ Ext.define('Stayio.view.dashboard.DashboardController', {
                 }]
             },
             options: me.doughnutOptions(money)
-        });
+        }, 'No revenue posted yet today.');
 
         var mix = d.rooms && d.rooms.mix ? d.rooms.mix : {};
 
@@ -361,7 +361,7 @@ Ext.define('Stayio.view.dashboard.DashboardController', {
                 }]
             },
             options: me.doughnutOptions(function (v) { return v + ' rooms'; })
-        });
+        }, 'No rooms configured.');
 
         me.chart('dashSettle', {
             type: 'doughnut',
@@ -375,7 +375,7 @@ Ext.define('Stayio.view.dashboard.DashboardController', {
                 }]
             },
             options: me.doughnutOptions(money)
-        });
+        }, 'No payments received yet today.');
 
         me.chart('dashKitchen', {
             type: 'bar',
@@ -454,7 +454,13 @@ Ext.define('Stayio.view.dashboard.DashboardController', {
         };
     },
 
-    chart: function (canvasId, config) {
+    /**
+     * @param {String} canvasId
+     * @param {Object} config Chart.js configuration.
+     * @param {String} [emptyText] Shown in place of the chart when the
+     * series carries no data.
+     */
+    chart: function (canvasId, config, emptyText) {
         var el = document.getElementById(canvasId);
 
         if (!el) {
@@ -473,6 +479,37 @@ Ext.define('Stayio.view.dashboard.DashboardController', {
             if (existing) {
                 existing.destroy();
             }
+        }
+
+        /*
+         * An empty series is not a chart. A doughnut with no slices draws
+         * nothing at all and a bar chart draws bare axes, both of which read as
+         * a widget that failed rather than as "this has not happened yet" —
+         * which is the truthful reading on a quiet business date, before any
+         * revenue or settlement has been posted. Say it in words, the way the
+         * F&B panel already does.
+         */
+        var points = 0,
+            total = 0;
+
+        Ext.each((config.data || {}).datasets || [], function (ds) {
+            Ext.each(ds.data || [], function (v) {
+                points++;
+                total += Math.abs(parseFloat(v) || 0);
+            });
+        });
+
+        if (!points || total === 0) {
+            el.insertAdjacentHTML('afterend',
+                '<div class="stayio-muted dash-empty">'
+                + Ext.String.htmlEncode(emptyText || 'Nothing to show yet.')
+                + '</div>');
+
+            // Removing the canvas is safe: render() rewrites the whole card
+            // markup before drawing, so it comes back on the next refresh.
+            el.parentNode.removeChild(el);
+
+            return;
         }
 
         this.charts[canvasId] = new window.Chart(el.getContext('2d'), config);

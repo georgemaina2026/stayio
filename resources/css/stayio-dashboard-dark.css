@@ -141,3 +141,8 @@
 .dash-theme-toggle .x-btn-icon-el {
     color: var(--stayio-orange) !important;
 }
+
+/* Empty-chart notice, dark. */
+.dash-dark .dash-empty {
+    color: var(--dash-muted);
+}

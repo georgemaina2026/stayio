@@ -354,6 +354,21 @@
 
 .dash-kpi-sub { font-size: 11px; color: var(--stayio-muted); }
 
+/*
+ * Shown in place of a chart whose series is empty. Given the height a chart
+ * would have taken so the card does not collapse and shift the grid around it
+ * on a quiet day.
+ */
+.dash-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    font-size: 12px;
+    text-align: center;
+    color: var(--stayio-muted);
+}
+
 .dash-card {
     background: #FFFFFF;
     border: 1px solid var(--stayio-border);
