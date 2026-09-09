@@ -15,7 +15,13 @@ return [
     'port'     => (int) (getenv('STAYIO_DB_PORT') ?: 3306),
     'database' => getenv('STAYIO_DB_NAME') ?: 'stayio',
     'username' => getenv('STAYIO_DB_USER') ?: 'stayio',
-    'password' => getenv('STAYIO_DB_PASS') ?: 'Stayio_Dev_2026',
+    /*
+     * No fallback, deliberately. tools/db-setup.sh creates the account with
+     * a known password, so a default here would be a working credential
+     * published with the source — and it would be used on exactly the hosts
+     * that cannot set an environment variable. Set it in config/local.php.
+     */
+    'password' => getenv('STAYIO_DB_PASS') ?: '',
     'charset'  => 'utf8mb4',
 
     'options' => [

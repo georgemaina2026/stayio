@@ -6,6 +6,7 @@ namespace Stayio\Core;
 
 use PDO;
 use RuntimeException;
+use Stayio\Core\Exceptions\HttpException;
 
 /**
  * Thin PDO facade. One connection per request.
@@ -22,6 +23,28 @@ final class DB
         }
 
         $config = config('database');
+
+        /*
+         * Refuse rather than attempt a passwordless connection.
+         *
+         * There is no default password in config/database.php on purpose, so an
+         * unconfigured host arrives here with an empty one. Left alone, PDO
+         * reports "Access denied for user", which reads as wrong credentials
+         * and sends whoever is deploying to check the password they set — when
+         * the actual problem is that nothing is reading it.
+         *
+         * HttpException so the message survives with debug off: a
+         * misconfiguration nobody can see is the failure mode this whole file
+         * is trying to avoid.
+         */
+        if (($config['password'] ?? '') === '') {
+            throw new HttpException(
+                'The database password is not configured. Copy '
+                . 'api/config/local.example.php to api/config/local.php and set '
+                . 'database.password, or set STAYIO_DB_PASS in the environment.',
+                500
+            );
+        }
 
         $dsn = sprintf(
             'mysql:host=%s;port=%d;dbname=%s;charset=%s',
