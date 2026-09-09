@@ -12,7 +12,34 @@
 set -e
 
 ADMIN_USER="${STAYIO_ADMIN_USER:-george}"
-ADMIN_PASS="${STAYIO_ADMIN_PASS:?set STAYIO_ADMIN_PASS before running}"
+# The admin password comes from the environment, or from a file outside the
+# repository.
+#
+# Outside deliberately. A file in the working tree gets committed eventually,
+# and this account can read and write every database on the server. $HOME here
+# is the WSL filesystem, where chmod is real, unlike the Windows mount.
+#
+# Either way it never reaches a command line, where it would show up in `ps`,
+# in shell history, and in the logs of anything that records commands it ran.
+ADMIN_PASS="${STAYIO_ADMIN_PASS:-}"
+ADMIN_PASS_FILE="${STAYIO_ADMIN_PASS_FILE:-$HOME/.stayio-admin-pass}"
+
+if [ -z "$ADMIN_PASS" ] && [ -r "$ADMIN_PASS_FILE" ]; then
+    # First line only, and strip the newline an editor will have added.
+    ADMIN_PASS=$(head -n 1 "$ADMIN_PASS_FILE" | sed 's/[[:cntrl:]]*$//')
+fi
+
+if [ -z "$ADMIN_PASS" ]; then
+    echo "!!  No password for MySQL admin user '$ADMIN_USER'." >&2
+    echo "!!" >&2
+    echo "!!  Put it in a file only you can read:" >&2
+    echo "!!      printf '%s' 'the-password' > $ADMIN_PASS_FILE" >&2
+    echo "!!      chmod 600 $ADMIN_PASS_FILE" >&2
+    echo "!!" >&2
+    echo "!!  or export STAYIO_ADMIN_PASS. Override the path with" >&2
+    echo "!!  STAYIO_ADMIN_PASS_FILE." >&2
+    exit 1
+fi
 DB_NAME="${STAYIO_DB_NAME:-stayio}"
 DB_USER="${STAYIO_DB_USER:-stayio}"
 # Must satisfy MySQL's validate_password policy (mixed case, digit, symbol,
@@ -39,10 +66,34 @@ trap 'rm -f "$CNF"' EXIT INT TERM
 # This script used to DROP DATABASE unconditionally, which will silently discard
 # someone else's work if they happened to create the database first. It now looks
 # before overwriting and requires STAYIO_FORCE_DROP=1 to proceed.
-EXISTING=$(mysql --defaults-extra-file="$CNF" -N -e \
-    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$DB_NAME';" 2>/dev/null || echo 0)
+# A failed check must stop the script, not be read as "no tables".
+#
+# This previously ended in `2>/dev/null || echo 0`, so any failure at all --
+# wrong password, server restarting, a typo in the database name -- produced 0,
+# the guard below concluded the database was empty, and execution carried on
+# into DROP DATABASE. The one safeguard against destroying a populated database
+# failed open. Proven by running it with a deliberately wrong password: it
+# printed "Creating database" and only the later auth error stopped it short of
+# the DROP.
+if ! EXISTING=$(mysql --defaults-extra-file="$CNF" -N -e \
+    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$DB_NAME';" 2>&1); then
+    echo "!!  Could not query the server as '$ADMIN_USER'. Nothing has been changed." >&2
+    echo "!!  $EXISTING" >&2
+    exit 1
+fi
 
-if [ "${EXISTING:-0}" -gt 0 ]; then
+# Reject a non-numeric answer too: a warning on stdout would otherwise be
+# compared as a number and silently treated as zero.
+case "$EXISTING" in
+    ''|*[!0-9]*)
+        echo "!!  Unexpected answer counting tables in '$DB_NAME':" >&2
+        echo "!!  $EXISTING" >&2
+        echo "!!  Refusing to continue. Nothing has been changed." >&2
+        exit 1
+        ;;
+esac
+
+if [ "$EXISTING" -gt 0 ]; then
     ROWS=$(mysql --defaults-extra-file="$CNF" -N "$DB_NAME" -e \
         "SELECT COALESCE(SUM(table_rows), 0) FROM information_schema.tables
           WHERE table_schema = '$DB_NAME';" 2>/dev/null || echo 0)
