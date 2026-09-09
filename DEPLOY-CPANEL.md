@@ -144,9 +144,17 @@ Afterwards the root should contain `index.html`, `api/`, `pos/`, `sql/`,
 
 phpMyAdmin → select the `stayio` database → **Import**, in this order:
 
-1. `sql/01_schema.sql` — 64 tables, 3 views, 4 procedures, 2 triggers
+1. `sql/01_schema.sql` — tables, views, procedures, triggers
 2. `sql/02_seed.sql` — roles, outlets, users, room types, rooms, menu, stock
 3. `sql/04_permissions_update.sql` — per-role permission grants
+4. `sql/05_ledger.sql` — general ledger and credit customers
+5. `sql/06_rate_limiting.sql` — failed-attempt limits on sign-in
+
+Step 5 is included in `01_schema.sql` for a fresh import, so running it is only
+strictly necessary on a database created before it existed. It is harmless to
+run either way. Skipping it does not break anything — the limiter fails open —
+but it does mean `/api/auth/pin` accepts unlimited guesses at a six-digit
+credential, and `/api/health` will say `"rate_limiting":"off"`.
 
 If phpMyAdmin times out on the first file, use **cPanel → Terminal** if your
 host offers it:

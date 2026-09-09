@@ -197,6 +197,21 @@ CREATE TABLE audit_logs (
     INDEX idx_action (action, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Failed authentication attempts, for rate limiting. See sql/06_rate_limiting.sql
+-- for the reasoning; that file exists so an already-deployed database can gain
+-- this table without a full re-import, and is a no-op on a fresh install.
+CREATE TABLE auth_attempts (
+    id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    -- 'login', 'login_ip', 'pin' or 'refresh'.
+    scope        VARCHAR(32)  NOT NULL,
+    -- An address, or an address and username together.
+    identifier   VARCHAR(190) NOT NULL,
+    attempted_at DATETIME     NOT NULL,
+    PRIMARY KEY (id),
+    INDEX idx_lookup (scope, identifier, attempted_at),
+    INDEX idx_pruning (attempted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 -- ============================================================================
 -- 2. PROPERTY & ROOMS

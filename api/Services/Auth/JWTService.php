@@ -6,6 +6,7 @@ namespace Stayio\Services\Auth;
 
 use Stayio\Core\DB;
 use Stayio\Core\Exceptions\HttpException;
+use Stayio\Support\ClientIp;
 
 /**
  * Issues and verifies JWTs, and manages refresh-token rotation.
@@ -307,7 +308,7 @@ final class JWTService
             'token_jti'  => $jti,
             'token_hash' => $this->hash($token),
             'expires_at' => date('Y-m-d H:i:s', time() + $this->refreshTtl),
-            'ip_address' => $_SERVER['REMOTE_ADDR'] ?? null,
+            'ip_address' => ClientIp::resolve(),
             'user_agent' => substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? $device ?? ''), 0, 255),
         ]);
     }

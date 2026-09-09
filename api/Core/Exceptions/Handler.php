@@ -24,6 +24,13 @@ final class Handler
             return Response::error($e->getMessage(), 422, ['errors' => $e->getErrors()]);
         }
 
+        if ($e instanceof TooManyRequestsException) {
+            // Before the generic HttpException branch: this is one, and would
+            // otherwise be answered without its header.
+            return Response::error($e->getMessage(), $e->getStatus(), $e->getExtra())
+                ->withHeader('Retry-After', (string) $e->getRetryAfter());
+        }
+
         if ($e instanceof HttpException) {
             return Response::error($e->getMessage(), $e->getStatus(), $e->getExtra());
         }

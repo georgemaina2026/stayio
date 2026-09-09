@@ -6,6 +6,7 @@ namespace Stayio\Models;
 
 use Stayio\Core\DB;
 use Stayio\Core\Model;
+use Stayio\Support\ClientIp;
 
 /**
  * Append-only audit trail. Nothing here updates or deletes.
@@ -40,7 +41,7 @@ final class AuditLog extends Model
                 'entity_id'   => $entityId,
                 'old_values'  => $old === null ? null : json_encode($old),
                 'new_values'  => $new === null ? null : json_encode($new),
-                'ip_address'  => $_SERVER['REMOTE_ADDR'] ?? null,
+                'ip_address'  => ClientIp::resolve(),
                 'user_agent'  => substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255),
             ]);
         } catch (\Throwable $e) {

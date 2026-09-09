@@ -83,6 +83,20 @@ something to seed:
 php tools/set-password.php admin --random --pin=random
 ```
 
+Failed attempts are rate limited: ten per username and address within fifteen
+minutes, fifty per address across all usernames, and twenty PINs per address
+within ten minutes. Successes clear the per-username count but not the
+per-address ones — otherwise a single valid credential could be used to reset
+the address limit and guess at everything else indefinitely. A blocked request
+gets `429` with a `Retry-After` header. See
+[api/config/auth.php](api/config/auth.php) to change the numbers.
+
+Behind a reverse proxy or CDN, set `STAYIO_TRUSTED_PROXIES` to its addresses or
+CIDR blocks. Left unset, every limit keys on the proxy's own address, so one
+abusive client exhausts the allowance for everyone; forwarded headers are
+ignored unless the immediate peer is listed, because `X-Forwarded-For` is a
+request header anyone can invent.
+
 The module buttons in the header are built from the signed-in user's
 permissions, so each account sees only what it can actually use.
 

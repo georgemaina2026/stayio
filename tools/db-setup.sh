@@ -72,11 +72,19 @@ GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost';
 FLUSH PRIVILEGES;
 SQL
 
-echo "==> Importing 01_schema.sql"
-mysql --defaults-extra-file="$CNF" "$DB_NAME" < "$HERE/sql/01_schema.sql"
-
-echo "==> Importing 02_seed.sql"
-mysql --defaults-extra-file="$CNF" "$DB_NAME" < "$HERE/sql/02_seed.sql"
+# Every numbered file, in order.
+#
+# This used to import 01 and 02 only, which quietly produced an incomplete
+# database: no per-role permission grants, no general ledger, so the Accounting
+# module's GL tabs failed against tables that were never created. The README
+# describes this script as the way back to a known state, and it was not one.
+#
+# Globbed rather than listed so a new file is picked up by adding it to sql/,
+# and sorted so 10_ would not land before 02_.
+for FILE in $(ls "$HERE"/sql/[0-9][0-9]_*.sql | sort); do
+    echo "==> Importing $(basename "$FILE")"
+    mysql --defaults-extra-file="$CNF" "$DB_NAME" < "$FILE"
+done
 
 echo "==> Verifying"
 mysql --defaults-extra-file="$CNF" "$DB_NAME" -N -e "

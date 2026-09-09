@@ -80,7 +80,7 @@ final class HealthController extends Controller
         }
 
         if ($database === 'ok') {
-            $missing = $this->missingTables();
+            $missing = $this->missing(self::CORE_TABLES);
 
             if ($missing === null) {
                 // information_schema itself did not answer. Report it rather
@@ -96,6 +96,23 @@ final class HealthController extends Controller
                     . 'SELECT VERSION() — the schema needs MySQL 8.0.13+ or MariaDB 10.2+.';
             } else {
                 $body['schema'] = 'ok';
+            }
+
+            /*
+             * Reported, but not treated as a fault.
+             *
+             * The limiter fails open when this table is absent, so the system
+             * genuinely is serving requests correctly and calling it degraded
+             * would be false. But a security control that is off and says
+             * nothing is one nobody discovers, so the probe states it — an
+             * install upgraded from before sql/06_rate_limiting.sql existed
+             * has working sign-in and no limit on guesses against it.
+             */
+            if ($this->missing(['auth_attempts']) !== []) {
+                $body['rate_limiting'] = 'off';
+                $body['rate_limiting_hint'] = 'Import sql/06_rate_limiting.sql to limit '
+                    . 'failed sign-in attempts. Until then /api/auth/login and '
+                    . '/api/auth/pin accept unlimited guesses.';
             }
         }
 
@@ -119,17 +136,16 @@ final class HealthController extends Controller
     }
 
     /**
-     * Core tables absent from the connected database.
+     * Which of the given tables are absent from the connected database.
      *
      * Returns null when the check could not be made, which is distinct from an
      * empty array meaning nothing is missing.
      *
+     * @param  list<string> $names
      * @return string[]|null
      */
-    private function missingTables(): ?array
+    private function missing(array $names): ?array
     {
-        $names = self::CORE_TABLES;
-
         try {
             // One query rather than one per table: this runs on every probe.
             $rows = DB::select(
