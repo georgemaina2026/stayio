@@ -220,14 +220,40 @@ if you are taking M-Pesa.
 
 ---
 
-## 6. Change the seeded passwords
+## 6. Set the passwords
 
-`sql/02_seed.sql` creates seven accounts with **passwords published in this
-repository**. Change every one before letting anyone near the system.
+`sql/02_seed.sql` creates seven accounts, **none of which can be signed in
+to**. Every hash in it is Argon2id over a random secret that was discarded, so
+there is nothing to guess and nothing to change — but there is also no way in
+until you assign passwords.
 
-Sign in as `admin` / `Admin@2026`, go to **Admin → Users**, and use
-**Reset password** on each. That also revokes their sessions, which is what you
-want.
+If the host gives you a shell (cPanel → **Terminal**):
+
+```bash
+php tools/set-password.php --all --random
+```
+
+Most shared accounts do not. Run it locally with `--sql` instead, which needs
+no database connection:
+
+```bash
+php tools/set-password.php --all --random --sql
+```
+
+It prints the passwords, and `UPDATE` statements to paste into phpMyAdmin →
+**SQL**. Keep the passwords: they are not recoverable from the statements. They
+are also appended to `credentials.local.txt`, which is gitignored — do not
+upload that file.
+
+PIN sign-in for POS and kitchen terminals is off until you enable it per
+account. A PIN issues the same session as a password, so treat it as one:
+
+```bash
+php tools/set-password.php chef --random --pin=random
+```
+
+Thereafter **Admin → Users → Reset password** handles rotation from inside the
+application, and revokes that user's sessions as it goes.
 
 ---
 

@@ -48,21 +48,40 @@ actual problem.
 
 ### 3. Sign in
 
-Development credentials, seeded by `02_seed.sql`. **Rotate all of these before
-any deployment.**
+`02_seed.sql` creates these accounts, but **none of them has a usable
+password**: each hash is Argon2id over a random secret that was discarded, so
+it matches nothing. Assign your own:
 
-| Username | Password      | Role                 | Sees |
-| -------- | ------------- | -------------------- | ---- |
-| `admin`  | `Admin@2026`  | System Administrator | Everything |
-| `fdesk`  | `Front@2026`  | Front Desk Agent     | Front Desk, Rooms |
-| `fbmgr`  | `Fb@2026`     | F&B Manager          | POS, Kitchen, Inventory |
-| `chef`   | `Chef@2026`   | Head Chef            | Kitchen, Inventory |
-| `server` | `Server@2026` | F&B Server           | POS |
-| `hk`     | `House@2026`  | Housekeeping Manager | Housekeeping, Rooms |
-| `audit`  | `Audit@2026`  | Night Auditor        | Night Audit, Front Desk |
+```bash
+php tools/set-password.php --all --random
+```
 
-Terminal PIN sign-in, for POS and kitchen screens: `admin` = `1234`,
-`chef` = `4321`.
+That prints the generated passwords and appends them to
+`credentials.local.txt`, which is gitignored. On a host with phpMyAdmin but no
+shell, add `--sql` to get `UPDATE` statements to paste in instead.
+
+| Username | Role                 | Sees |
+| -------- | -------------------- | ---- |
+| `admin`  | System Administrator | Everything |
+| `fdesk`  | Front Desk Agent     | Front Desk, Rooms |
+| `fbmgr`  | F&B Manager          | POS, Kitchen, Inventory |
+| `chef`   | Head Chef            | Kitchen, Inventory |
+| `server` | F&B Server           | POS |
+| `hk`     | Housekeeping Manager | Housekeeping, Rooms |
+| `audit`  | Night Auditor        | Night Audit, Front Desk |
+
+Earlier versions of this table published a password for each account, which is
+why the seed no longer contains one: a credential written into a public
+repository is public, and replacing it with a different published credential
+changes nothing.
+
+Terminal PIN sign-in for POS and kitchen screens is off until you turn it on
+per account — a PIN issues the same session as a password, so it is not
+something to seed:
+
+```bash
+php tools/set-password.php admin --random --pin=random
+```
 
 The module buttons in the header are built from the signed-in user's
 permissions, so each account sees only what it can actually use.

@@ -110,40 +110,61 @@ INSERT INTO fb_outlets (id, name, code, outlet_type, opening_time, closing_time,
 -- ============================================================================
 -- 3. USERS
 --
--- Passwords are Argon2id hashes of the development credentials in README.md.
+-- No account here can be signed in to. Each password_hash is Argon2id over a
+-- random secret that was generated, hashed and discarded, so it corresponds to
+-- no password anyone holds -- including whoever wrote this file.
+--
+-- This file used to carry hashes of documented development passwords, which
+-- made every one of them a published credential the moment the repository went
+-- public. Rotating them would have achieved nothing while the replacements
+-- lived here too, so the seed stopped shipping usable credentials instead.
+--
+-- Assign real passwords after importing:
+--
+--     php tools/set-password.php --all --random
+--     php tools/set-password.php --all --random --sql   # for phpMyAdmin
+--
+-- A real hash rather than a sentinel like '!' so that verification takes the
+-- same time for a locked account as for a live one; a fast rejection would
+-- distinguish the two and enumerate which accounts are configured.
+--
+-- pin_hash is NULL throughout. A PIN is a full credential -- /api/auth/pin
+-- issues the same token pair as a password login -- and a six-digit secret
+-- should be turned on deliberately, per account, not seeded:
+--
+--     php tools/set-password.php admin --random --pin=random
+--
 -- User 1 (system) is the account the night audit posts under; the night-audit
 -- procedures take the posting user as a parameter but default to this row.
 -- ============================================================================
 
 INSERT INTO users (id, username, password_hash, full_name, email, role_id, department, outlet_id, pin_hash) VALUES
 (1, 'admin',
- '$argon2id$v=19$m=65536,t=4,p=1$bHh4UDZaLnlmLnVtZnJ5bg$FcM7/13OpvhUEc4+Zu3ZIb/oVtylK9suyae9GMkFh1g',
- 'System Administrator', 'it@chak.or.ke', 1, 'IT', NULL,
- '$argon2id$v=19$m=65536,t=4,p=1$c2NlUEtkbUJDSVFjQlBNSQ$vfxtRy7VWw56USZ7zOSXfgpcdojQaeHThmFhcgdroMg'),
+ '$argon2id$v=19$m=65536,t=4,p=1$TUdVa1pUR0JKZjcxOGwxWA$WUYjjKzCtfbyyihsBl+sNnJArlRgjlwN39IDnC9BmCQ',
+ 'System Administrator', 'it@chak.or.ke', 1, 'IT', NULL, NULL),
 
 (2, 'fdesk',
- '$argon2id$v=19$m=65536,t=4,p=1$c1NGNEFuNFZOS3YxSFpxLg$4ttfpW2664t68BY3hv9U2c/btE7cPM/i0bAwymJwI4I',
+ '$argon2id$v=19$m=65536,t=4,p=1$TU1jR3Z3Zll5Vm91b3lQMg$Cp62fxdTUoE5pElgmsfrcFdLcDJpeQg7sKl9lNlt7kI',
  'Grace Wanjiru', 'guesthouse@chak.or.ke', 4, 'FRONT_OFFICE', NULL, NULL),
 
 (3, 'fbmgr',
- '$argon2id$v=19$m=65536,t=4,p=1$OXpueU1XT3ZIVWdROXFPRA$g9+DGkIzfRGPYCLMNGwxt0jkAsD1I6AnGAip5QoGPjo',
+ '$argon2id$v=19$m=65536,t=4,p=1$M1d0akZWbmpzeVBWVFJ4SQ$W5m1wvdNX78SUqLGsuKcYwk2tiLYbUQ1MOrbQ6SRKHI',
  'Daniel Kimani', NULL, 7, 'F&B', 1, NULL),
 
 (4, 'chef',
- '$argon2id$v=19$m=65536,t=4,p=1$VGM4OVJuLlpmQS91R3RWMw$toCuPHl/NimiWmrjsyiIhOBqLWrFw6gH+V3LWlyQvNo',
- 'Peter Otieno', NULL, 9, 'F&B', 1,
- '$argon2id$v=19$m=65536,t=4,p=1$WXAxUVpJVzJHSDJIZlIzdQ$EQ4//k1lNGuSE4zZA2uHtm3sm/IftOj+Wqf1ub6cnSo'),
+ '$argon2id$v=19$m=65536,t=4,p=1$eWtjay51Sy5uaXd2SlJXOQ$Mc4EmjMy66fSxj5/6jHW4WO06dNIE8RN7UM9RnW6iKY',
+ 'Peter Otieno', NULL, 9, 'F&B', 1, NULL),
 
 (5, 'server',
- '$argon2id$v=19$m=65536,t=4,p=1$azhlbDcvd0dabjlScWdZeQ$fDRfDrHM04wGzeNWU9V57pO8PNHP6yXB+N1ZTRjqMZM',
+ '$argon2id$v=19$m=65536,t=4,p=1$UGlBNVh4clc3RTNCQzhkMw$XKfxpfeYJNQ5vJ8FfSWVBCp77RDg8D+WqCuCYaEVh7Y',
  'Mary Achieng', NULL, 8, 'F&B', 1, NULL),
 
 (6, 'hk',
- '$argon2id$v=19$m=65536,t=4,p=1$cTNFNDBPTEtsRnN6Qnl3SQ$OBdGiuXy5CeOAnzB02g2x+08baV0N+DMdMuQedjh1w0',
+ '$argon2id$v=19$m=65536,t=4,p=1$dFZLYXM3WHNyRC94bkdKbw$nq3ZLiNTCtLgnfLX8nfnFUvI2k7UlKTMZdcgfkTkuNU',
  'Esther Njeri', NULL, 5, 'HOUSEKEEPING', NULL, NULL),
 
 (7, 'audit',
- '$argon2id$v=19$m=65536,t=4,p=1$cFl6c09xd1BRODhpWkU1MA$Te3UBR7U+o5J/tQNCWxYyf5x0768YtS6QAXeZW3et0s',
+ '$argon2id$v=19$m=65536,t=4,p=1$YVNOQTFpV1lDcW5nbEtWUg$2NBa6gRjUMPT7LP52tP87fL8idbsEd2Dm8wbr61tU5k',
  'Joseph Mwangi', NULL, 12, 'ACCOUNTING', NULL, NULL);
 
 

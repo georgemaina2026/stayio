@@ -38,3 +38,7 @@ sql/*.dump.sql
 dist/
 stayio-*.zip
 stayio-*.tar.gz
+
+# Passwords written by tools/set-password.php. The seed ships accounts
+# nobody can sign in to, so this file is the only record of the real ones.
+credentials.local.txt
