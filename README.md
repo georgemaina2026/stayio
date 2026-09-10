@@ -2,7 +2,7 @@
 
 ExtJS 7.7 (Classic) · PHP 8.4 · MySQL 8.4
 
-Property management for CHAK Guest House: rooms, reservations, folios, F&B point
+Property management for Hotel Protech: rooms, reservations, folios, F&B point
 of sale, kitchen display, housekeeping, inventory and night audit.
 
 ---

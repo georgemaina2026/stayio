@@ -4,7 +4,7 @@
 -- Run after 01_schema.sql. Two kinds of data live here:
 --   * Reference data the application genuinely needs (roles, stations,
 --     allergy keywords, system_config) — required in every environment.
---   * A worked property setup for CHAK Guest House, Nairobi, so the system is
+--   * A worked property setup for Hotel Protech, Nairobi, so the system is
 --     demonstrable the moment it starts. Safe to replace for another property.
 --
 -- Passwords are Argon2id. The demo credentials are listed in README.md; they
@@ -141,11 +141,11 @@ INSERT INTO fb_outlets (id, name, code, outlet_type, opening_time, closing_time,
 INSERT INTO users (id, username, password_hash, full_name, email, role_id, department, outlet_id, pin_hash) VALUES
 (1, 'admin',
  '$argon2id$v=19$m=65536,t=4,p=1$TUdVa1pUR0JKZjcxOGwxWA$WUYjjKzCtfbyyihsBl+sNnJArlRgjlwN39IDnC9BmCQ',
- 'System Administrator', 'it@chak.or.ke', 1, 'IT', NULL, NULL),
+ 'System Administrator', 'it@protechconcepts.co.ke', 1, 'IT', NULL, NULL),
 
 (2, 'fdesk',
  '$argon2id$v=19$m=65536,t=4,p=1$TU1jR3Z3Zll5Vm91b3lQMg$Cp62fxdTUoE5pElgmsfrcFdLcDJpeQg7sKl9lNlt7kI',
- 'Grace Wanjiru', 'guesthouse@chak.or.ke', 4, 'FRONT_OFFICE', NULL, NULL),
+ 'Grace Wanjiru', 'frontdesk@protechconcepts.co.ke', 4, 'FRONT_OFFICE', NULL, NULL),
 
 (3, 'fbmgr',
  '$argon2id$v=19$m=65536,t=4,p=1$M1d0akZWbmpzeVBWVFJ4SQ$W5m1wvdNX78SUqLGsuKcYwk2tiLYbUQ1MOrbQ6SRKHI',
@@ -176,13 +176,15 @@ INSERT INTO users (id, username, password_hash, full_name, email, role_id, depar
 -- ============================================================================
 
 INSERT INTO system_config (config_key, config_value, description) VALUES
-('property_name',        'CHAK Guest House',        'Trading name on documents and receipts'),
-('property_code',        'CHAKGH',                  'Short code for references'),
-('property_address',     'Off Waiyaki Way, Musa Gitau Road, New Lavington, Nairobi',
-                                                    'Postal/physical address'),
-('property_phone',       '+254 20 8155978',         'Reception direct line'),
-('property_email',       'guesthouse@chak.or.ke',   'Guest-facing email'),
-('property_website',     'www.stayio.co.ke',        'Website'),
+-- The address, phone and email below are sample values. They appear on
+-- folios, invoices and receipts, so set them in Admin -> Settings before
+-- issuing anything to a real guest.
+('property_name',        'Hotel Protech',           'Trading name on documents and receipts'),
+('property_code',        'HTLPRO',                  'Short code for references'),
+('property_address',     'Nairobi, Kenya',          'Postal/physical address'),
+('property_phone',       '+254 700 000 000',        'Reception direct line'),
+('property_email',       'reservations@protechconcepts.co.ke', 'Guest-facing email'),
+('property_website',     'www.protechconcepts.co.ke', 'Website'),
 ('property_currency',    'KES',                     'ISO currency code'),
 ('currency_symbol',      'KSh',                     'Symbol used in the UI'),
 ('tax_rate',             '16.00',                   'Kenyan VAT percentage applied to room and F&B'),
@@ -310,7 +312,7 @@ INSERT INTO rate_plans (id, room_type_id, code, name, base_rate, derivation_type
 (6, 1, 'CORP-SGL', 'Corporate — Single',        0.00, 'PERCENT', 1, -15.00, 1, TRUE),
 (7, 2, 'CORP-DBL', 'Corporate — Double',        0.00, 'PERCENT', 2, -15.00, 1, TRUE),
 (8, 4, 'CORP-DLX', 'Corporate — Deluxe',        0.00, 'PERCENT', 4, -15.00, 1, TRUE),
--- CHAK member churches and NGOs: 25% off rack, two-night minimum
+-- NGOs and member organisations: 25% off rack, two-night minimum
 (9,  2, 'NGO-DBL', 'NGO / Member — Double',     0.00, 'PERCENT', 2, -25.00, 2, TRUE),
 (10, 3, 'NGO-TWN', 'NGO / Member — Twin',       0.00, 'PERCENT', 3, -25.00, 2, TRUE),
 -- Long stay: flat reduction, seven-night minimum
@@ -674,4 +676,4 @@ INSERT INTO venue_inventory (name, item_type, total_quantity, storage_location) 
 -- ============================================================================
 
 INSERT INTO itims_config (api_endpoint, auth_type, property_code, is_active) VALUES
-('https://itims.tourism.go.ke/api/v1', 'API_KEY', 'CHAKGH', FALSE);
+('https://itims.tourism.go.ke/api/v1', 'API_KEY', 'HTLPRO', FALSE);

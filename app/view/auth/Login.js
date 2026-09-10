@@ -14,6 +14,7 @@ Ext.define('Stayio.view.auth.Login', {
     xtype: 'auth-login',
 
     requires: [
+        'Stayio.util.Constants',
         'Stayio.view.auth.LoginController',
         'Ext.form.Panel',
         'Ext.form.field.Text',
@@ -44,7 +45,10 @@ Ext.define('Stayio.view.auth.Login', {
             xtype: 'component',
             cls: 'stayio-login-property',
             reference: 'propertyName',
-            html: 'CHAK Guest House'
+            // Static: this renders before sign-in, when there is no token
+            // to read system_config with. After sign-in the header uses
+            // property_name from the database instead.
+            html: 'Hotel Protech'
         }, {
             // Hidden until there is something to say, so the card does not
             // reserve empty space on first render.
@@ -103,6 +107,37 @@ Ext.define('Stayio.view.auth.Login', {
             cls: 'stayio-login-foot',
             margin: '20 0 0 0',
             html: 'Your Stay. <span class="accent">Our Priority.</span>'
+        }, {
+            /*
+             * Vendor attribution, not the property's own details -- those live
+             * in system_config and appear on folios and receipts. This block
+             * says who wrote the software, which is why it is hardcoded here
+             * rather than read from the database.
+             */
+            xtype: 'component',
+            cls: 'stayio-login-vendor',
+            html: [
+                '<div class="vendor-company">&copy; 2026 Protech Concepts Limited</div>',
+                '<div>Innovative Smart Solutions</div>',
+                '<div>Pride Tower, Woodvale Groove, Westlands, Nairobi</div>',
+                '<div>P.O. Box 50728-00100, GPO Nairobi</div>',
+                '<div>+254 722 361 118 &middot; +254 720 692 433</div>',
+                '<div>info@protechconcepts.co.ke</div>',
+                '<div class="vendor-links">',
+                // Joined with spaces, not concatenated flush. Without
+                // whitespace between these elements the line has no break
+                // opportunity, so instead of wrapping it ran past the card and
+                // the last link was clipped mid-word.
+                //
+                // rel=noopener: without it the opened page can reach back
+                // through window.opener and navigate this one.
+                '<a href="https://protechconcepts.co.ke" target="_blank" rel="noopener noreferrer">protechconcepts.co.ke</a>'
+                    + ' <span class="sep">&middot;</span> '
+                    + '<span class="nowrap">Version ' + Stayio.util.Constants.version() + '</span>'
+                    + ' <span class="sep">&middot;</span> '
+                    + '<a href="https://pos.protechconcepts.co.ke" target="_blank" rel="noopener noreferrer">pos.protechconcepts.co.ke</a>',
+                '</div>'
+            ].join('')
         }]
     }],
 

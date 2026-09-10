@@ -2,6 +2,21 @@ Ext.define('Stayio.util.Constants', {
     singleton: true,
     alternateClassName: ['Stayio.Constants'],
 
+    /**
+     * Shown in the login footer.
+     *
+     * Prefer Ext.manifest.version, which a production build fills in from
+     * app.json, so a release cannot ship a stale number. Ext.manifest does
+     * not exist in development, where the app boots through Ext.Loader
+     * rather than the microloader, hence the literal fallback -- keep it in
+     * step with app.json's version.
+     */
+    version: function () {
+        var manifest = Ext.manifest || {};
+
+        return (manifest.version || '1.0.0.0').replace(/\.0$/, '');
+    },
+
     CURRENCY: 'KES',
 
     ROOM_STATUSES: [

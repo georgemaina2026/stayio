@@ -184,12 +184,17 @@ mkdir -p "$DIST/pos/api/logs"
 
 echo "==> Copying schema and reference data"
 mkdir -p "$DIST/sql"
-cp "$HERE/sql/01_schema.sql" "$HERE/sql/02_seed.sql" \
-   "$HERE/sql/04_permissions_update.sql" "$DIST/sql/"
 
-# The demo guests are development fixtures, not something to seed a real
-# property with.
-echo "    (03_demo_inhouse.sql deliberately excluded — development fixture)"
+# Every numbered file, not a hand-listed subset.
+#
+# This shipped 01, 02 and 04 only, so a release carried no general ledger and
+# no rate limiting: the Accounting module's GL tabs queried tables that were
+# never created, and sign-in accepted unlimited guesses. The same hardcoded
+# list had already gone stale in tools/db-setup.sh.
+for FILE in $(ls "$HERE"/sql/[0-9][0-9]_*.sql | sort); do
+    cp "$FILE" "$DIST/sql/"
+    echo "    $(basename "$FILE")"
+done
 
 # --- Server configuration --------------------------------------------------
 
@@ -294,12 +299,33 @@ Requires PHP 8.1 or newer and MySQL 8.0+ / MariaDB 10.2+.
 See DEPLOY-CPANEL.md in the repository for the full procedure.
 
 Before this will serve a request:
-  1. cp api/config/local.example.php api/config/local.php  and fill it in
-  2. import sql/01_schema.sql then 02_seed.sql then 04_permissions_update.sql
-  3. change every seeded password
 
-The application refuses to issue tokens until jwt.secret is set to a unique
-value, so step 1 is not optional.
+  1. cp api/config/local.example.php api/config/local.php  and fill in the
+     database credentials and a unique jwt.secret
+  2. cp pos/api/config/local.example.php pos/api/config/local.php  and set the
+     POS database password
+  3. import the SQL in numeric order:
+
+       01_schema.sql            tables, views, procedures, triggers
+       02_seed.sql              property, roles, users, rooms, rate plans, menu
+       03_demo_inhouse.sql      SAMPLE DATA - resident guests, open folios,
+                                reservations. Import it for a demo; skip it for
+                                a real property.
+       04_permissions_update.sql per-role permission grants
+       05_ledger.sql            general ledger, chart of accounts, credit customers
+       06_rate_limiting.sql     failed-sign-in limits
+
+  4. set the account passwords - every account in 02_seed.sql ships with a hash
+     nobody knows, so none of them can be signed in to until you do:
+
+       php tools/set-password.php --all --random --sql
+
+     Run that locally, keep the passwords it prints, and paste the UPDATE
+     statements into phpMyAdmin.
+
+Steps 1 and 2 are not optional: the application refuses to issue tokens while
+jwt.secret is the shipped placeholder, and neither database connects without a
+password. Step 4 is not optional either - there is no default login.
 EOF
 
 # --- Package ---------------------------------------------------------------

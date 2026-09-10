@@ -312,8 +312,8 @@ ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description);
 
 INSERT INTO customers (code, name, customer_type, contact_person, email, phone,
                        credit_limit, payment_terms_days, discount_percent, kra_pin) VALUES
-('CUS-00001', 'Christian Health Association of Kenya', 'NGO',
-    'Procurement Office', 'procurement@chak.or.ke', '+254 20 8155978', 500000.00, 30, 25.00, 'P051100200A'),
+('CUS-00001', 'Nairobi Health Alliance', 'NGO',
+    'Procurement Office', 'procurement@nairobihealth.or.ke', '+254 700 000 001', 500000.00, 30, 25.00, 'P051100200A'),
 ('CUS-00002', 'Nairobi Corporate Travel Ltd', 'TRAVEL_AGENT',
     'Susan Kilonzo', 'bookings@nctravel.co.ke', '+254 722 445 118', 300000.00, 30, 15.00, 'P051300400B'),
 ('CUS-00003', 'Ministry of Health', 'GOVERNMENT',

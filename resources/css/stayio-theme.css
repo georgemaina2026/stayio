@@ -149,6 +149,62 @@
 
 .stayio-login-foot .accent { color: var(--stayio-orange-dark); font-weight: 600; }
 
+/*
+ * Vendor block under the login card's own tagline.
+ *
+ * Six short lines, so they are set tight and small: at the card's normal 11px
+ * with default leading the block is taller than the sign-in form above it,
+ * which reads as the page's main content rather than a footer.
+ *
+ * The links take the theme accent rather than the browser default. Left alone
+ * they render blue unvisited and purple visited, so the footer would change
+ * colour depending on where the user had been.
+ */
+.stayio-login-vendor {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--stayio-border);
+    text-align: center;
+    font-size: 10.5px;
+    line-height: 1.65;
+    color: var(--stayio-muted);
+}
+
+.stayio-login-vendor .vendor-company {
+    font-weight: 600;
+    color: var(--stayio-text);
+}
+
+.stayio-login-vendor .vendor-links {
+    margin-top: 8px;
+    font-weight: 600;
+}
+
+.stayio-login-vendor .vendor-links a {
+    color: var(--stayio-orange-dark);
+    text-decoration: none;
+}
+
+.stayio-login-vendor .vendor-links a:hover {
+    text-decoration: underline;
+}
+
+.stayio-login-vendor .vendor-links .sep {
+    color: var(--stayio-muted);
+    margin: 0 3px;
+    font-weight: 400;
+}
+
+/*
+ * The row is wider than the card, so it wraps -- but it must break at the
+ * separators, not inside "Version 1.0.0", which otherwise leaves the number
+ * stranded on the next line. Anchors do not need this: a URL with no spaces
+ * will not break mid-word anyway.
+ */
+.stayio-login-vendor .vendor-links .nowrap {
+    white-space: nowrap;
+}
+
 /* Primary action button */
 .stayio-btn-primary {
     background: var(--stayio-orange) !important;
