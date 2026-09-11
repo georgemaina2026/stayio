@@ -19,7 +19,22 @@ ADMIN_USER="${STAYIO_ADMIN_USER:-george}"
 ADMIN_PASS="${STAYIO_ADMIN_PASS:?set STAYIO_ADMIN_PASS before running}"
 POS_DB="${POS_DB_NAME:-protech_pos}"
 POS_USER="${POS_DB_USER:-pos_app}"
-POS_PASS="${POS_DB_PASS:-Pos_App_2026}"
+# No default.
+#
+# This creates the account, so a default here is the password the account
+# actually gets -- published with the source, and identical on every install
+# that did not override it. pos/api/conn.php had the same fault and lost it for
+# the same reason.
+#
+# Generated when unset rather than refused: the operator needs a password here,
+# and one made up under time pressure is worse than one made of random bytes.
+if [ -n "$POS_DB_PASS" ]; then
+    POS_PASS="$POS_DB_PASS"
+    POS_PASS_GENERATED=0
+else
+    POS_PASS=$(LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 24)
+    POS_PASS_GENERATED=1
+fi
 HOTEL_DB="${STAYIO_DB_NAME:-stayio}"
 
 CNF=$(mktemp)
@@ -64,4 +79,18 @@ else
 fi
 
 rm -f "$CNF2"
+
+# The generated password is the only copy: it exists nowhere else, and the POS
+# cannot connect until it is written into its config.
+if [ "$POS_PASS_GENERATED" = "1" ]; then
+    echo
+    echo "==> A password was generated for '$POS_USER'. Record it now:"
+    echo
+    echo "        $POS_PASS"
+    echo
+    echo "    Put it in pos/api/config/local.php as the 'password' value"
+    echo "    (copy pos/api/config/local.example.php if it is not there yet)."
+    echo "    Nothing else has a copy; re-run this script to set a new one."
+fi
+
 echo "==> Done."

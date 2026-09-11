@@ -182,6 +182,28 @@ rm -f "$DIST/pos/api/config/local.php"
 rm -rf "$DIST/pos/api/logs"
 mkdir -p "$DIST/pos/api/logs"
 
+echo "==> Copying the tools the host needs"
+mkdir -p "$DIST/tools"
+
+# An allowlist, not `cp -r tools`.
+#
+# The release shipped no tools/ at all, while RELEASE.txt, DEPLOY-CPANEL.md and
+# the seed comment all told the operator to run `php tools/set-password.php` on
+# the server -- against a file that was not there. Since the seed deliberately
+# ships accounts nobody can sign in to, that left no way in.
+#
+# Copied wholesale it would also carry db-setup.sh, which DROPs the database
+# and rebuilds it from the seed. That belongs nowhere near a host holding real
+# reservations, and a production webroot is exactly where someone would find it
+# and try it.
+for TOOL in set-password.php queue-worker.php pos-db-user.sh; do
+    cp "$HERE/tools/$TOOL" "$DIST/tools/"
+    echo "    $TOOL"
+done
+
+echo "    (db-setup.sh, build-release.sh, dev-server.php, serve-setup.sh and"
+echo "     sync-pos.sh are development tools and stay out of the release)"
+
 echo "==> Copying schema and reference data"
 mkdir -p "$DIST/sql"
 
@@ -281,6 +303,10 @@ cat > "$DIST/.htaccess" <<'HTACCESS'
 
 # Nothing below these is a public endpoint.
 RedirectMatch 404 ^/sql/
+# The PHP tools refuse to run over HTTP themselves, but pos-db-user.sh is a
+# static file: Apache would hand out its contents verbatim, including the
+# MySQL statements it runs.
+RedirectMatch 404 ^/tools/
 RedirectMatch 404 ^/api/(Core|Http|Models|Services|Support|config)/
 RedirectMatch 404 ^/pos/(classes|sql)/
 RedirectMatch 404 ^/pos/api/(config|logs)/
