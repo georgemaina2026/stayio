@@ -214,7 +214,7 @@ Ext.define('Stayio.view.housekeeping.TaskBoard', {
         listeners: { change: 'onScopeChange' }
     }, {
         text: 'Generate Day',
-        iconCls: 'x-fa fa-wand-magic-sparkles',
+        iconCls: 'x-fa fa-magic',
         itemId: 'generateBtn',
         tooltip: 'Build today\'s list from the state of the rooms',
         handler: 'onGenerate'

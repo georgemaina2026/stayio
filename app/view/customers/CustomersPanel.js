@@ -79,7 +79,7 @@ Ext.define('Stayio.view.customers.CustomersPanel', {
                       tdCls: 'stayio-numeric', renderer: 'renderAvailable' }
                 ],
                 tbar: [
-                    { text: 'New account', iconCls: 'x-fa fa-building-user',
+                    { text: 'New account', iconCls: 'x-fa fa-building',
                       cls: 'stayio-btn-primary', handler: 'onNewCustomer' },
                     { text: 'Edit', iconCls: 'x-fa fa-pen',
                       itemId: 'editBtn', disabled: true, handler: 'onEditCustomer' },
@@ -89,7 +89,7 @@ Ext.define('Stayio.view.customers.CustomersPanel', {
                     { text: 'Receive payment', iconCls: 'x-fa fa-money-bill',
                       itemId: 'paymentBtn', disabled: true, handler: 'onPayment' },
                     '-',
-                    { text: 'Bill a folio', iconCls: 'x-fa fa-right-left',
+                    { text: 'Bill a folio', iconCls: 'x-fa fa-exchange-alt',
                       itemId: 'transferBtn', disabled: true, handler: 'onTransferFolio',
                       tooltip: 'Move an in-house guest\'s bill onto this account' },
                     '->',

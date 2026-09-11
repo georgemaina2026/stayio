@@ -116,7 +116,7 @@ Ext.define('Stayio.view.pos.PosWorkspaceController', {
                 items: [{
                     xtype: 'component',
                     html: '<div class="stayio-placeholder-icon">'
-                        + '<span class="x-fa fa-plug-circle-xmark"></span></div>'
+                        + '<span class="x-fa fa-plug"></span></div>'
                 }, {
                     xtype: 'component',
                     cls: 'stayio-placeholder-title',

@@ -38,13 +38,13 @@ Ext.define('Stayio.view.frontdesk.FolioPanel', {
         ],
         tbar: [
             { text: 'Post Charge',  itemId: 'postCharge',  iconCls: 'x-fa fa-plus' },
-            { text: 'Post Payment', itemId: 'postPayment', iconCls: 'x-fa fa-money' },
+            { text: 'Post Payment', itemId: 'postPayment', iconCls: 'x-fa fa-money-bill' },
             '-',
             { text: 'Split Folio',  itemId: 'splitFolio' },
             { text: 'Transfer',     itemId: 'transferLine' },
             '->',
             { text: 'Print Folio',  itemId: 'printFolio',  iconCls: 'x-fa fa-print' },
-            { text: 'Check Out',    itemId: 'checkout',    iconCls: 'x-fa fa-sign-out' }
+            { text: 'Check Out',    itemId: 'checkout',    iconCls: 'x-fa fa-sign-out-alt' }
         ]
     }, {
         region: 'south',

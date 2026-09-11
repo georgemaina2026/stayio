@@ -55,7 +55,7 @@ Ext.define('Stayio.view.frontdesk.FrontDeskPanel', {
                 { text: 'Status', dataIndex: 'status', width: 110, align: 'center', renderer: 'renderStatus' }
             ],
             tbar: [
-                { text: 'Check In', iconCls: 'x-fa fa-right-to-bracket',
+                { text: 'Check In', iconCls: 'x-fa fa-sign-in-alt',
                   cls: 'stayio-btn-primary', itemId: 'checkInBtn', disabled: true, handler: 'onCheckIn' },
                 { text: 'Assign Room', iconCls: 'x-fa fa-key',
                   itemId: 'assignBtn', disabled: true, handler: 'onAssignRoom' },
@@ -78,7 +78,7 @@ Ext.define('Stayio.view.frontdesk.FrontDeskPanel', {
                 { text: 'Status', dataIndex: 'status', width: 110, align: 'center', renderer: 'renderStatus' }
             ],
             tbar: [
-                { text: 'Check Out', iconCls: 'x-fa fa-right-from-bracket',
+                { text: 'Check Out', iconCls: 'x-fa fa-sign-out-alt',
                   cls: 'stayio-btn-primary', itemId: 'checkOutBtn', disabled: true, handler: 'onCheckOut' },
                 { text: 'Open Folio', iconCls: 'x-fa fa-file-invoice',
                   itemId: 'folioBtn2', disabled: true, handler: 'onOpenFolio' }
@@ -101,7 +101,7 @@ Ext.define('Stayio.view.frontdesk.FrontDeskPanel', {
             tbar: [
                 { text: 'Open Folio', iconCls: 'x-fa fa-file-invoice',
                   cls: 'stayio-btn-primary', itemId: 'folioBtn', disabled: true, handler: 'onOpenFolio' },
-                { text: 'Check Out', iconCls: 'x-fa fa-right-from-bracket',
+                { text: 'Check Out', iconCls: 'x-fa fa-sign-out-alt',
                   itemId: 'checkOutBtn2', disabled: true, handler: 'onCheckOut' }
             ]
         }]

@@ -33,7 +33,7 @@ Ext.define('Stayio.view.nightaudit.NightAuditPanel', {
                 { xtype: 'component', itemId: 'auditTitle', cls: 'stayio-section-title',
                   html: 'Night Audit' },
                 '->',
-                { text: 'Re-check', iconCls: 'x-fa fa-list-check', handler: 'onPreflight' },
+                { text: 'Re-check', iconCls: 'x-fa fa-tasks', handler: 'onPreflight' },
                 { text: 'Close the day', itemId: 'runBtn', cls: 'stayio-btn-primary',
                   iconCls: 'x-fa fa-moon', disabled: true, handler: 'onRun' }
             ]

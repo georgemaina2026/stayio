@@ -64,7 +64,7 @@ Ext.define('Stayio.view.audit.AuditTrail', {
               emptyText: 'Entity id…',
               listeners: { change: { fn: 'onFilterChange', buffer: 350 } } },
             '-',
-            { text: 'Detail', iconCls: 'x-fa fa-magnifying-glass',
+            { text: 'Detail', iconCls: 'x-fa fa-search',
               itemId: 'detailBtn', disabled: true, handler: 'onShowDetail' },
             '->',
             { xtype: 'component', cls: 'stayio-muted',

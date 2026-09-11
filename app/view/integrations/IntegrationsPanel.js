@@ -194,10 +194,10 @@ Ext.define('Stayio.view.integrations.IntegrationsPanel', {
                 tbar: [
                     { text: 'Send everything due', iconCls: 'x-fa fa-paper-plane',
                       cls: 'stayio-btn-primary', handler: 'onFlushItims' },
-                    { text: 'Retry selected', iconCls: 'x-fa fa-rotate-right',
+                    { text: 'Retry selected', iconCls: 'x-fa fa-redo',
                       itemId: 'retryBtn', disabled: true, handler: 'onRetryItims' },
                     '-',
-                    { text: 'Configure', iconCls: 'x-fa fa-gear', handler: 'onConfigureItims' },
+                    { text: 'Configure', iconCls: 'x-fa fa-cog', handler: 'onConfigureItims' },
                     '->',
                     { xtype: 'component', cls: 'stayio-muted',
                       html: 'Check-in is never blocked on this. Failures retry with backoff.' },

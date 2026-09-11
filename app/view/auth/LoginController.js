@@ -20,6 +20,62 @@ Ext.define('Stayio.view.auth.LoginController', {
      * Enter anywhere in the form submits, which is what anyone typing a
      * username and password expects.
      */
+    /**
+     * Drop the hero panel when the window is too narrow to carry both halves.
+     *
+     * Hidden through Ext rather than a CSS media query: hbox reserves space for
+     * a child whose element CSS has hidden, which would leave the card sitting
+     * off-centre against an empty gap.
+     */
+    onSplitResize: function (view, width) {
+        var hero = view.down('#loginHero'),
+            wide = width >= view.heroMinWidth;
+
+        if (!hero || hero.isHidden() === !wide) {
+            return;
+        }
+
+        hero.setHidden(!wide);
+
+        // The card is a fixed width beside a flexed hero. With the hero gone it
+        // has to flex, or it stays 520 wide against the left edge.
+        var panel = view.down('#loginPanel');
+
+        if (panel) {
+            panel.setWidth(wide ? 520 : null);
+            panel.setFlex(wide ? null : 1);
+        }
+    },
+
+    /**
+     * Show or hide the password.
+     *
+     * Sets the DOM input type directly: Ext's inputType is a config read at
+     * render, so changing it afterwards does nothing to a field already on
+     * screen.
+     */
+    onToggleReveal: function (field) {
+        var input = field.inputEl && field.inputEl.dom;
+
+        if (!input) {
+            return;
+        }
+
+        var hidden = input.type === 'password';
+
+        input.type = hidden ? 'text' : 'password';
+
+        // Swap the Font Awesome class on the trigger so the icon states which
+        // way round it currently is: an open eye while the password shows.
+        var trigger = field.getTrigger('reveal'),
+            el = trigger && trigger.getEl();
+
+        if (el) {
+            el.replaceCls(hidden ? 'fa-eye-slash' : 'fa-eye',
+                          hidden ? 'fa-eye' : 'fa-eye-slash');
+        }
+    },
+
     onFieldSpecialKey: function (field, event) {
         if (event.getKey() === event.ENTER) {
             this.onLoginSubmit();

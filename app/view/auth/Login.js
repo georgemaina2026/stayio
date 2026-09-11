@@ -1,13 +1,18 @@
 /**
  * Sign-in screen.
  *
- * Stayio.view.auth.Login was referenced by view/main/Main.js and by the
- * LoginController's alias, but the class itself was never written — only a
- * controller and a .scss file existed. This supplies it.
+ * A split layout: a hero panel carrying the branding, and a sign-in card.
  *
- * Property name and address come from GET /api/config, which is public to any
- * authenticated user but not before login; the labels therefore fall back to
- * plain branding until a session exists.
+ * The hero is background-image driven rather than an <img>, so the panel is
+ * intact whether or not a photograph has been supplied — see
+ * resources/css/stayio-theme.css. Drop a JPEG at
+ * resources/images/login-hero.jpg and it appears behind the gradient; until
+ * then the gradient alone stands in, and nothing is broken or half-drawn.
+ *
+ * Below 900px the hero is hidden and the card takes the width. Done with a
+ * resize listener rather than a CSS media query because Ext's hbox reserves
+ * space for a child whose element CSS has hidden, which would leave the card
+ * pushed off to one side.
  */
 Ext.define('Stayio.view.auth.Login', {
     extend: 'Ext.container.Container',
@@ -18,116 +23,215 @@ Ext.define('Stayio.view.auth.Login', {
         'Stayio.view.auth.LoginController',
         'Ext.form.Panel',
         'Ext.form.field.Text',
-        'Ext.layout.container.Center'
+        'Ext.layout.container.HBox',
+        'Ext.layout.container.VBox'
     ],
 
     controller: 'authlogin',
 
-    cls: 'stayio-login-canvas',
-    layout: 'center',
+    cls: 'stayio-login-split',
+    layout: { type: 'hbox', align: 'stretch' },
 
-    items: [{
-        xtype: 'container',
-        width: 380,
-        cls: 'stayio-login-card',
-        padding: '32 34 26 34',
-        layout: { type: 'vbox', align: 'stretch' },
+    /** Below this the hero is dropped and the card gets the whole window. */
+    heroMinWidth: 900,
 
-        items: [{
-            xtype: 'component',
-            cls: 'stayio-login-brand',
-            html: 'Stay<span class="io">IO</span>'
-        }, {
-            xtype: 'component',
-            cls: 'stayio-login-tagline',
-            html: 'Smart Hospitality &middot; Seamless Stays'
-        }, {
-            xtype: 'component',
-            cls: 'stayio-login-property',
-            reference: 'propertyName',
-            // Static: this renders before sign-in, when there is no token
-            // to read system_config with. After sign-in the header uses
-            // property_name from the database instead.
-            html: 'Hotel Protech'
-        }, {
-            // Hidden until there is something to say, so the card does not
-            // reserve empty space on first render.
-            xtype: 'component',
-            reference: 'errorBanner',
-            cls: 'stayio-login-error',
-            hidden: true,
-            margin: '16 0 0 0'
-        }, {
+    listeners: {
+        resize: 'onSplitResize'
+    },
+
+    initComponent: function () {
+        this.items = [this.buildHero(), this.buildPanel()];
+
+        this.callParent(arguments);
+    },
+
+    /**
+     * The left half: brand at the top, capabilities along the bottom.
+     */
+    buildHero: function () {
+        return {
+            xtype: 'container',
+            itemId: 'loginHero',
+            cls: 'stayio-login-hero',
+            flex: 1,
+            minWidth: 420,
+            layout: { type: 'vbox', align: 'stretch' },
+
+            items: [{
+                xtype: 'component',
+                cls: 'stayio-hero-brand',
+                html: '<div class="hero-mark">'
+                    + '<i class="x-fa fa-bed"></i>'
+                    + '<span>Stay<span class="io">IO</span></span>'
+                    + '</div>'
+                    + '<div class="hero-tagline">Smart Hospitality &middot; Seamless Stays</div>'
+            }, {
+                // Pushes the capability strip to the foot of the panel.
+                xtype: 'component',
+                flex: 1
+            }, {
+                xtype: 'component',
+                cls: 'stayio-hero-features',
+                html: [
+                    ['fa-bed', 'Room Management'],
+                    ['fa-calendar-alt', 'Reservations'],
+                    ['fa-credit-card', 'Payments'],
+                    ['fa-chart-bar', 'Reports &amp; Analytics']
+                ].map(function (f) {
+                    return '<div class="hero-feature">'
+                        + '<i class="x-fa ' + f[0] + '"></i>'
+                        + '<span>' + f[1] + '</span>'
+                        + '</div>';
+                }).join('')
+            }]
+        };
+    },
+
+    /**
+     * The right half: the sign-in card, centred.
+     */
+    buildPanel: function () {
+        return {
+            xtype: 'container',
+            itemId: 'loginPanel',
+            cls: 'stayio-login-panel',
+            width: 520,
+            scrollable: 'y',
+            layout: { type: 'vbox', align: 'center', pack: 'center' },
+
+            items: [{
+                xtype: 'container',
+                cls: 'stayio-login-card',
+                width: 400,
+                layout: { type: 'vbox', align: 'stretch' },
+
+                items: [{
+                    xtype: 'component',
+                    cls: 'stayio-card-brand',
+                    html: 'Stay<span class="io">IO</span>'
+                }, {
+                    xtype: 'component',
+                    cls: 'stayio-card-system',
+                    html: 'Hotel Management System'
+                }, {
+                    xtype: 'component',
+                    cls: 'stayio-card-heading',
+                    html: 'Sign In'
+                }, {
+                    xtype: 'component',
+                    cls: 'stayio-card-welcome',
+                    html: 'Welcome back! Please sign in to your account to continue.'
+                }, {
+                    // Hidden until there is something to say, so the card does
+                    // not reserve empty space on first render.
+                    xtype: 'component',
+                    reference: 'errorBanner',
+                    cls: 'stayio-login-error',
+                    hidden: true,
+                    margin: '0 0 16 0'
+                },
+                    this.buildForm(),
+                {
+                    xtype: 'component',
+                    cls: 'stayio-login-or',
+                    html: '<span>OR</span>'
+                }, {
+                    xtype: 'button',
+                    reference: 'pinButton',
+                    cls: 'stayio-btn-secondary',
+                    iconCls: 'x-fa fa-keyboard',
+                    text: 'Terminal PIN sign-in',
+                    height: 40,
+                    handler: 'onShowPinPad'
+                }, {
+                    xtype: 'component',
+                    cls: 'stayio-card-help',
+                    html: 'Need help? <a href="mailto:info@protechconcepts.co.ke">Contact Support</a>'
+                },
+                    this.buildVendorFooter()
+                ]
+            }]
+        };
+    },
+
+    buildForm: function () {
+        return {
             xtype: 'form',
             reference: 'loginForm',
-            margin: '18 0 0 0',
             border: false,
-            bodyPadding: 0,
+            bodyStyle: 'background:transparent',
+            layout: { type: 'vbox', align: 'stretch' },
 
             defaults: {
                 xtype: 'textfield',
-                anchor: '100%',
                 labelAlign: 'top',
-                allowBlank: false,
+                labelSeparator: '',
+                cls: 'stayio-login-field',
+                height: 62,
                 msgTarget: 'none',
-                margin: '0 0 12 0'
+                allowBlank: false,
+                listeners: { specialkey: 'onFieldSpecialKey' }
             },
 
             items: [{
                 name: 'username',
                 fieldLabel: 'Username',
-                emptyText: 'e.g. fdesk',
-                // Browsers and password managers behave far better with the
-                // correct autocomplete hints.
-                inputAttrTpl: ' autocomplete="username" autocapitalize="none" spellcheck="false" ',
-                listeners: { specialkey: 'onFieldSpecialKey' }
+                emptyText: 'Enter your username',
+                // The icon is a field trigger rather than decoration in the
+                // label, so it sits inside the input like the password one.
+                triggers: {
+                    user: {
+                        cls: 'stayio-trigger stayio-trigger-user x-fa fa-user',
+                        // Triggers are clickable by default; this one is not a
+                        // control, so swallow the click rather than let it look
+                        // like a button that does nothing.
+                        handler: Ext.emptyFn
+                    }
+                }
             }, {
                 name: 'password',
-                fieldLabel: 'Password',
                 inputType: 'password',
-                inputAttrTpl: ' autocomplete="current-password" ',
-                listeners: { specialkey: 'onFieldSpecialKey' }
+                fieldLabel: 'Password',
+                emptyText: 'Enter your password',
+                triggers: {
+                    reveal: {
+                        cls: 'stayio-trigger stayio-trigger-reveal x-fa fa-eye-slash',
+                        handler: 'onToggleReveal'
+                    }
+                }
+            }, {
+                xtype: 'button',
+                reference: 'submitButton',
+                cls: 'stayio-btn-primary',
+                text: 'SIGN IN',
+                iconCls: 'x-fa fa-arrow-right',
+                iconAlign: 'right',
+                height: 44,
+                margin: '6 0 0 0',
+                handler: 'onLoginSubmit'
             }]
-        }, {
-            xtype: 'button',
-            reference: 'submitButton',
-            text: 'SIGN IN',
-            cls: 'stayio-btn-primary',
-            height: 40,
-            handler: 'onLoginSubmit'
-        }, {
-            xtype: 'button',
-            reference: 'pinButton',
-            text: 'Terminal PIN sign-in',
-            ui: 'default-toolbar',
-            margin: '10 0 0 0',
-            handler: 'onShowPinPad'
-        }, {
-            xtype: 'component',
-            cls: 'stayio-login-foot',
-            margin: '20 0 0 0',
-            html: 'Your Stay. <span class="accent">Our Priority.</span>'
-        }, {
-            /*
-             * Vendor attribution, not the property's own details -- those live
-             * in system_config and appear on folios and receipts. This block
-             * says who wrote the software, which is why it is hardcoded here
-             * rather than read from the database.
-             */
+        };
+    },
+
+    /**
+     * Vendor attribution.
+     *
+     * Not the property's own details -- those live in system_config and appear
+     * on folios and receipts. This says who wrote the software, which is why it
+     * is hardcoded rather than read from the database.
+     */
+    buildVendorFooter: function () {
+        return {
             xtype: 'component',
             cls: 'stayio-login-vendor',
             html: [
                 '<div class="vendor-company">&copy; 2026 Protech Concepts Limited</div>',
-                '<div>Innovative Smart Solutions</div>',
                 '<div>Pride Tower, Woodvale Groove, Westlands, Nairobi</div>',
-                '<div>P.O. Box 50728-00100, GPO Nairobi</div>',
-                '<div>+254 722 361 118 &middot; +254 720 692 433</div>',
-                '<div>info@protechconcepts.co.ke</div>',
+                '<div>+254 722 361 118 &middot; info@protechconcepts.co.ke</div>',
                 '<div class="vendor-links">',
-                // Joined with spaces, not concatenated flush. Without
-                // whitespace between these elements the line has no break
-                // opportunity, so instead of wrapping it ran past the card and
-                // the last link was clipped mid-word.
+                // Joined with spaces, not concatenated flush: without
+                // whitespace the line has no break opportunity and runs past
+                // the card instead of wrapping.
                 //
                 // rel=noopener: without it the opened page can reach back
                 // through window.opener and navigate this one.
@@ -138,25 +242,6 @@ Ext.define('Stayio.view.auth.Login', {
                     + '<a href="https://pos.protechconcepts.co.ke" target="_blank" rel="noopener noreferrer">pos.protechconcepts.co.ke</a>',
                 '</div>'
             ].join('')
-        }]
-    }],
-
-    initComponent: function () {
-        this.callParent(arguments);
-
-        // Focus the first empty field once the card is on screen.
-        this.on('afterrender', function (view) {
-            var form = view.lookupReference('loginForm');
-
-            if (form) {
-                Ext.defer(function () {
-                    var field = form.down('textfield[name=username]');
-
-                    if (field && !field.isDestroyed) {
-                        field.focus();
-                    }
-                }, 120);
-            }
-        });
+        };
     }
 });

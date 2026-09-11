@@ -78,27 +78,32 @@ Ext.define('Stayio.view.main.Main', {
         layout: 'border',
 
         items: [{
+            /*
+             * Top bar: identity on the left, who is signed in on the right.
+             *
+             * The module buttons used to live here. Sixteen of them overflowed
+             * the toolbar, and Ext's overflow handling squeezed the brand until
+             * its first characters were clipped -- the header read "tayIO /
+             * OSPITALITY". Moving navigation into a sidebar gives the brand
+             * room and gives the modules somewhere they can all be seen.
+             */
             xtype: 'toolbar',
             region: 'north',
             cls: 'stayio-appheader',
-            height: 52,
-            padding: '0 10',
+            height: 54,
+            padding: '0 14 0 0',
 
             items: [{
                 xtype: 'component',
                 cls: 'stayio-brand',
-                html: 'Stay<span class="io">IO</span>'
-                    + '<span class="stayio-brand-sub">Hospitality</span>'
+                width: 220,
+                html: '<i class="x-fa fa-bed"></i>'
+                    + '<span class="brand-word">Stay<span class="io">IO</span></span>'
             }, {
-                xtype: 'tbspacer',
-                width: 18
-            }, {
-                // Module buttons are built at runtime from the user's
-                // permissions, so a user never sees a module they cannot open.
-                xtype: 'container',
-                itemId: 'moduleNav',
-                cls: 'stayio-nav',
-                layout: { type: 'hbox', align: 'stretch' }
+                xtype: 'component',
+                cls: 'stayio-appname',
+                itemId: 'appTitle',
+                html: 'Hotel Management'
             },
                 '->',
             {
@@ -108,10 +113,23 @@ Ext.define('Stayio.view.main.Main', {
             }, {
                 xtype: 'button',
                 itemId: 'signOutButton',
+                cls: 'stayio-signout',
                 iconCls: 'x-fa fa-sign-out-alt',
-                tooltip: 'Sign out',
+                text: 'Log out',
                 handler: 'onSignOut'
             }]
+        }, {
+            /*
+             * Sidebar. Scrollable because sixteen modules do not fit a laptop
+             * screen, which is the whole reason the horizontal bar failed.
+             */
+            xtype: 'container',
+            region: 'west',
+            itemId: 'moduleNav',
+            cls: 'stayio-sidebar',
+            width: 220,
+            scrollable: 'y',
+            layout: { type: 'vbox', align: 'stretch' }
         }, {
             // Module views are added here on first navigation and kept, so
             // returning to a module preserves its state.
@@ -119,7 +137,7 @@ Ext.define('Stayio.view.main.Main', {
             region: 'center',
             itemId: 'moduleHost',
             layout: 'card',
-            style: 'background-color:#F4F6F9'
+            cls: 'stayio-modulehost'
         }]
     }],
 
@@ -140,81 +158,81 @@ Ext.define('Stayio.view.main.Main', {
      */
     modules: [
         {
-            route: 'dashboard', text: 'Dashboard', permission: 'report.view',
+            route: 'dashboard', icon: 'fa-tachometer-alt', text: 'Dashboard', permission: 'report.view',
             view: 'Stayio.view.dashboard.Dashboard', built: true
         },
         {
-            route: 'frontdesk', text: 'Front Desk', permission: 'reservation.view',
+            route: 'frontdesk', icon: 'fa-concierge-bell', text: 'Front Desk', permission: 'reservation.view',
             view: 'Stayio.view.frontdesk.FrontDeskPanel', built: true
         },
         {
-            route: 'rooms', text: 'Rooms', permission: 'room.view',
+            route: 'rooms', icon: 'fa-bed', text: 'Rooms', permission: 'room.view',
             view: 'Stayio.view.rooms.RoomGrid', built: true
         },
         {
             // The Protech POS subsystem, mounted whole: till, orders, credit
             // customers, products, stock, purchases, suppliers, cashbook,
             // accounting, reports, sales dashboard and POS admin.
-            route: 'pos', text: 'POS', permission: 'pos.order',
+            route: 'pos', icon: 'fa-cash-register', text: 'POS', permission: 'pos.order',
             view: 'Stayio.view.pos.PosWorkspace', built: true
         },
         {
-            route: 'kds', text: 'Kitchen', permission: 'kds.view',
+            route: 'kds', icon: 'fa-utensils', text: 'Kitchen', permission: 'kds.view',
             view: 'Stayio.view.kds.KdsBoard', built: true
         },
         {
-            route: 'housekeeping', text: 'Housekeeping', permission: 'housekeeping.view',
+            route: 'housekeeping', icon: 'fa-broom', text: 'Housekeeping', permission: 'housekeeping.view',
             view: 'Stayio.view.housekeeping.TaskBoard', built: true
         },
         {
             // Property-wide stock, promoted out of the POS so there is one
             // ledger rather than two.
-            route: 'inventory', text: 'Inventory', permission: 'inventory.view',
+            route: 'inventory', icon: 'fa-boxes', text: 'Inventory', permission: 'inventory.view',
             view: 'Stayio.view.inventory.StockGrid', built: true
         },
         {
             // System-wide books, not POS-only: room revenue, F&B, events,
             // laundry and settlements all read from folio_transactions, and the
             // general ledger tracks income and expense across the business.
-            route: 'accounting', text: 'Accounting', permission: 'report.financial',
+            route: 'accounting', icon: 'fa-book', text: 'Accounting', permission: 'report.financial',
             view: 'Stayio.view.accounting.AccountingPanel', built: true
         },
         {
             // Property-wide purchasing, promoted out of the POS — a hotel buys
             // linen and amenities as well as bar stock.
-            route: 'purchasing', text: 'Purchasing', permission: 'purchase.view',
+            route: 'purchasing', icon: 'fa-shopping-cart', text: 'Purchasing', permission: 'purchase.view',
             view: 'Stayio.view.purchasing.PurchasingPanel', built: true
         },
         {
             // The city ledger: corporates, agents and event clients invoiced on
             // account rather than settling at the desk.
-            route: 'customers', text: 'Customers', permission: 'customer.view',
+            route: 'customers', icon: 'fa-address-book', text: 'Customers', permission: 'customer.view',
             view: 'Stayio.view.customers.CustomersPanel', built: true
         },
         {
-            route: 'events', text: 'Events', permission: 'event.view',
+            route: 'events', icon: 'fa-calendar-check', text: 'Events', permission: 'event.view',
             view: 'Stayio.view.events.EventsPanel', built: true
         },
         {
-            route: 'laundry', text: 'Laundry', permission: 'laundry.view',
+            route: 'laundry', icon: 'fa-tshirt', text: 'Laundry', permission: 'laundry.view',
             view: 'Stayio.view.laundry.LaundryPanel', built: true
         },
         {
-            route: 'channels', text: 'Channels', permission: 'ota.manage',
+            route: 'channels', icon: 'fa-broadcast-tower', text: 'Channels', permission: 'ota.manage',
             view: 'Stayio.view.integrations.IntegrationsPanel', built: true
         },
         {
-            route: 'nightaudit', text: 'Night Audit', permission: 'audit.view',
+            route: 'nightaudit', icon: 'fa-moon', text: 'Night Audit', permission: 'audit.view',
             view: 'Stayio.view.nightaudit.NightAuditPanel', built: true
         },
         {
             // The trail is its own module as well as an Admin tab: an auditor
             // needs it without also being given user administration.
-            route: 'audit', text: 'Audit Trail', permission: 'audit.view',
+            route: 'audit', icon: 'fa-clipboard-list', text: 'Audit Trail', permission: 'audit.view',
             view: 'Stayio.view.audit.AuditTrail', built: true
         },
         {
-            route: 'admin', text: 'Admin', permission: 'user.manage',
+            route: 'admin', icon: 'fa-users-cog', text: 'Admin', permission: 'user.manage',
             view: 'Stayio.view.admin.UserManager', built: true
         }
     ]

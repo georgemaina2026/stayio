@@ -13,7 +13,7 @@ Ext.define('Stayio.view.rooms.FloorPlan', {
         { xtype: 'combobox', itemId: 'floorFilter', emptyText: 'All floors', width: 140,
           queryMode: 'local', store: { fields: ['floor'], data: [] } },
         '-',
-        { text: 'Refresh', itemId: 'refresh', iconCls: 'x-fa fa-refresh' },
+        { text: 'Refresh', itemId: 'refresh', iconCls: 'x-fa fa-sync' },
         '->',
         { xtype: 'component', itemId: 'legend', html: Stayio.util.Constants.FLOORPLAN_LEGEND }
     ],

@@ -80,7 +80,7 @@ Ext.define('Stayio.view.purchasing.PurchasingPanel', {
             tbar: [
                 { text: 'New order', iconCls: 'x-fa fa-cart-plus',
                   cls: 'stayio-btn-primary', handler: 'onNewOrder' },
-                { text: 'View', iconCls: 'x-fa fa-magnifying-glass',
+                { text: 'View', iconCls: 'x-fa fa-search',
                   itemId: 'viewPoBtn', disabled: true, handler: 'onViewOrder' },
                 '-',
                 { text: 'Send to supplier', iconCls: 'x-fa fa-paper-plane',

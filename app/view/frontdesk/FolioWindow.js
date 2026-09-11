@@ -81,7 +81,7 @@ Ext.define('Stayio.view.frontdesk.FolioWindow', {
             handler: function () { me.promptPayment(); }
         }, {
             text: 'Reverse Entry',
-            iconCls: 'x-fa fa-rotate-left',
+            iconCls: 'x-fa fa-undo',
             hidden: !Stayio.util.Session.can('folio.adjust'),
             handler: function () { me.promptReversal(); }
         },

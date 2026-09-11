@@ -96,7 +96,7 @@ Ext.define('Stayio.view.pos.PosWorkspace', {
         items: [{ xtype: 'ordersmain' }]
     }, {
         title: 'Products',
-        iconCls: 'x-fa fa-boxes-stacked',
+        iconCls: 'x-fa fa-boxes',
         permission: 'menu.manage',
         layout: 'fit',
         items: [{ xtype: 'productscatalog' }]
@@ -108,7 +108,7 @@ Ext.define('Stayio.view.pos.PosWorkspace', {
         items: [{ xtype: 'reportsmain' }]
     }, {
         title: 'Sales Dashboard',
-        iconCls: 'x-fa fa-gauge',
+        iconCls: 'x-fa fa-tachometer-alt',
         permission: 'report.view',
         layout: 'fit',
         items: [{ xtype: 'poshome' }]

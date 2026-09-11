@@ -62,7 +62,7 @@ Ext.define('Stayio.view.admin.UserManager', {
                 '-',
                 { text: 'Reset password', iconCls: 'x-fa fa-key', itemId: 'pwdBtn',
                   disabled: true, handler: 'onResetPassword' },
-                { text: 'Sign out everywhere', iconCls: 'x-fa fa-right-from-bracket',
+                { text: 'Sign out everywhere', iconCls: 'x-fa fa-sign-out-alt',
                   itemId: 'revokeBtn', disabled: true, handler: 'onRevokeSessions' },
                 '-',
                 { text: 'Deactivate', iconCls: 'x-fa fa-user-slash', itemId: 'toggleBtn',

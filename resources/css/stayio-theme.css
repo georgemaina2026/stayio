@@ -33,8 +33,8 @@
 /* --- Application chrome -------------------------------------------------- */
 
 .stayio-appheader {
-    background: linear-gradient(90deg, var(--stayio-navy-dark) 0%, var(--stayio-navy) 100%);
-    border-bottom: 3px solid var(--stayio-orange);
+    background: var(--stayio-navy-dark);
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
 
 .stayio-appheader .x-toolbar-item,
@@ -42,94 +42,263 @@
     color: #FFFFFF;
 }
 
-/* Wordmark, rendered as text so no image request is needed in the chrome. */
+/*
+ * Wordmark, rendered as text so the chrome needs no image request.
+ *
+ * Given a fixed width matching the sidebar so the brand sits over the column
+ * rather than drifting with the title beside it. It is also why the first
+ * characters are no longer clipped: the sixteen module buttons that used to
+ * squeeze it out of the toolbar now live in that column.
+ */
 .stayio-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
     font-size: 19px;
     font-weight: 700;
-    letter-spacing: .5px;
+    letter-spacing: .3px;
     color: #FFFFFF;
-    padding: 0 6px;
+    padding: 0 0 0 16px;
     white-space: nowrap;
+    line-height: 54px;
 }
 
 .stayio-brand .io { color: var(--stayio-orange); }
 
-.stayio-brand-sub {
-    display: block;
-    font-size: 9px;
+.stayio-brand .x-fa {
+    font-size: 17px;
+    color: var(--stayio-orange);
+}
+
+.stayio-appname {
+    padding-left: 16px;
+    border-left: 1px solid rgba(255, 255, 255, .16);
+    font-size: 14.5px;
     font-weight: 600;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, .55);
-    margin-top: -2px;
-}
-
-/* Module navigation in the header */
-.stayio-nav .x-btn {
-    background: transparent !important;
-    border-color: transparent !important;
-}
-
-.stayio-nav .x-btn-inner {
-    color: rgba(255, 255, 255, .82) !important;
-    font-weight: 600;
-}
-
-.stayio-nav .x-btn-over .x-btn-inner { color: #FFFFFF !important; }
-
-.stayio-nav .x-btn-pressed,
-.stayio-nav .x-btn-menu-active {
-    background: rgba(255, 255, 255, .10) !important;
-    border-bottom: 3px solid var(--stayio-orange) !important;
+    color: rgba(255, 255, 255, .92);
+    white-space: nowrap;
 }
 
 .stayio-user {
-    color: rgba(255, 255, 255, .88);
+    color: rgba(255, 255, 255, .72);
     font-size: 12px;
-    padding-right: 4px;
+    padding-right: 12px;
 }
 
 .stayio-user b { color: #FFFFFF; }
 
+.stayio-signout .x-btn-inner,
+.stayio-signout .x-btn-icon-el {
+    color: rgba(255, 255, 255, .88) !important;
+}
+
+.stayio-signout {
+    background: rgba(255, 255, 255, .10) !important;
+    border: 1px solid rgba(255, 255, 255, .18) !important;
+    border-radius: 5px !important;
+}
+
+.stayio-signout:hover { background: rgba(255, 255, 255, .18) !important; }
+
+/* --- Sidebar navigation -------------------------------------------------- */
+
+.stayio-sidebar {
+    background: var(--stayio-navy-deep);
+    border-right: 1px solid rgba(255, 255, 255, .06);
+    padding-bottom: 16px;
+}
+
+.stayio-nav-heading {
+    padding: 16px 18px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .38);
+}
+
+.stayio-nav-empty {
+    padding: 18px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, .6);
+}
+
+.stayio-navitem {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    /*
+     * A transparent left edge that the active item colours in. Carried by every
+     * item, not just the selected one, so selecting does not shift the label
+     * three pixels sideways.
+     */
+    border-left: 3px solid transparent !important;
+}
+
+.stayio-navitem .x-btn-inner {
+    color: rgba(255, 255, 255, .78) !important;
+    font-weight: 500;
+    font-size: 13px;
+    padding-left: 12px;
+}
+
+.stayio-navitem .x-btn-icon-el {
+    color: rgba(255, 255, 255, .55) !important;
+    font-size: 14px;
+    width: 22px;
+}
+
+.stayio-navitem.x-btn-over {
+    background: rgba(255, 255, 255, .06) !important;
+}
+
+.stayio-navitem.x-btn-over .x-btn-inner,
+.stayio-navitem.x-btn-over .x-btn-icon-el {
+    color: #FFFFFF !important;
+}
+
+.stayio-navitem.x-btn-pressed,
+.stayio-navitem.x-btn-menu-active {
+    background: rgba(255, 255, 255, .10) !important;
+    border-left-color: var(--stayio-orange) !important;
+}
+
+.stayio-navitem.x-btn-pressed .x-btn-inner {
+    color: #FFFFFF !important;
+    font-weight: 600;
+}
+
+.stayio-navitem.x-btn-pressed .x-btn-icon-el {
+    color: var(--stayio-orange) !important;
+}
+
+.stayio-modulehost {
+    background-color: #F4F6F9;
+}
+
 /* --- Login -------------------------------------------------------------- */
 
-.stayio-login-canvas {
-    background: linear-gradient(160deg, #1B3A5C 0%, #12283F 55%, #0D1D2E 100%);
+/* ==========================================================================
+   Sign-in: hero panel on the left, card on the right
+   ========================================================================== */
+
+.stayio-login-split {
+    background: #F2F5F9;
+}
+
+/*
+ * The photograph is optional.
+ *
+ * Layered: a solid navy underneath, then a gradient, then the image if one has
+ * been supplied at resources/images/login-hero.jpg. A missing file leaves the
+ * gradient over the solid colour, which is a finished-looking panel rather
+ * than a broken one -- so the screen never depends on an asset that may not
+ * have been dropped in yet.
+ */
+.stayio-login-hero {
+    background-color: #12283F;
+    background-image:
+        linear-gradient(150deg, rgba(27, 58, 92, .86) 0%, rgba(13, 29, 46, .94) 100%),
+        url('../images/login-hero.jpg');
+    background-size: cover;
+    background-position: center;
+    padding: 46px 48px;
+}
+
+.stayio-hero-brand .hero-mark {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 46px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1;
+}
+
+.stayio-hero-brand .hero-mark .io { color: var(--stayio-orange); }
+
+.stayio-hero-brand .hero-mark .x-fa {
+    font-size: 34px;
+    color: var(--stayio-orange);
+}
+
+.stayio-hero-brand .hero-tagline {
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .72);
+}
+
+.stayio-hero-features {
+    display: flex;
+    align-items: center;
+    gap: 34px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, .16);
+    flex-wrap: wrap;
+}
+
+.stayio-hero-feature,
+.stayio-hero-features .hero-feature {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, .88);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.stayio-hero-features .hero-feature .x-fa {
+    font-size: 20px;
+    color: var(--stayio-orange);
+}
+
+/* -- the card ------------------------------------------------------------- */
+
+.stayio-login-panel {
+    background: #FFFFFF;
 }
 
 .stayio-login-card {
-    background: #FFFFFF;
-    border-radius: 10px;
-    box-shadow: 0 18px 50px rgba(0, 0, 0, .38);
+    padding: 8px 0;
 }
 
-.stayio-login-brand {
-    font-size: 38px;
-    font-weight: 700;
-    letter-spacing: .5px;
-    color: var(--stayio-navy);
+.stayio-card-brand {
     text-align: center;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--stayio-navy);
     line-height: 1.1;
 }
 
-.stayio-login-brand .io { color: var(--stayio-orange); }
+.stayio-card-brand .io { color: var(--stayio-orange); }
 
-.stayio-login-tagline {
+.stayio-card-system {
     text-align: center;
-    font-size: 10px;
+    margin-top: 6px;
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 2.4px;
+    letter-spacing: 3px;
     text-transform: uppercase;
     color: var(--stayio-muted);
-    margin-top: 6px;
 }
 
-.stayio-login-property {
-    text-align: center;
-    font-size: 13px;
-    color: var(--stayio-text);
-    font-weight: 600;
-    margin-top: 18px;
+.stayio-card-heading {
+    margin-top: 34px;
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--stayio-navy);
+}
+
+.stayio-card-welcome {
+    margin: 8px 0 22px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--stayio-muted);
 }
 
 .stayio-login-error {
@@ -141,27 +310,134 @@
     border-radius: 3px;
 }
 
-.stayio-login-foot {
-    text-align: center;
-    font-size: 11px;
+/* -- fields --------------------------------------------------------------- */
+
+.stayio-login-field .x-form-item-label-top {
+    padding-bottom: 6px;
+}
+
+.stayio-login-field .x-form-item-label-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--stayio-text);
+}
+
+.stayio-login-field .x-form-text-wrap {
+    border: 1px solid var(--stayio-border);
+    border-radius: 7px;
+    background: #F7F9FC;
+}
+
+.stayio-login-field .x-form-text-wrap.x-form-trigger-wrap-focus {
+    border-color: var(--stayio-orange);
+    background: #FFFFFF;
+}
+
+.stayio-login-field .x-form-text {
+    padding: 10px 12px;
+    font-size: 14px;
+    background: transparent;
+}
+
+/*
+ * Field triggers.
+ *
+ * Ext renders a trigger as an element with no glyph of its own, so the icon is
+ * supplied here. The user one is inert -- present to match the password field,
+ * which does have a control -- so it keeps the default cursor; anything that
+ * looks clickable and is not is worse than no icon at all.
+ */
+/*
+ * Field triggers.
+ *
+ * The glyph comes from the x-fa class on the trigger element, the same
+ * mechanism every other icon in the app uses. An earlier version declared
+ * font-family and a codepoint here and rendered nothing: it named Font Awesome
+ * 6, and only 5 is loaded.
+ *
+ * The user icon is inert -- present to balance the password field, which does
+ * have a control -- so it keeps the default cursor. Something that looks
+ * clickable and is not is worse than no icon.
+ */
+.stayio-trigger {
+    width: 36px;
+    background: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
     color: var(--stayio-muted);
 }
 
-.stayio-login-foot .accent { color: var(--stayio-orange-dark); font-weight: 600; }
+.stayio-trigger-user { cursor: default; }
 
-/*
- * Vendor block under the login card's own tagline.
- *
- * Six short lines, so they are set tight and small: at the card's normal 11px
- * with default leading the block is taller than the sign-in form above it,
- * which reads as the page's main content rather than a footer.
- *
- * The links take the theme accent rather than the browser default. Left alone
- * they render blue unvisited and purple visited, so the footer would change
- * colour depending on where the user had been.
- */
-.stayio-login-vendor {
+.stayio-trigger-reveal { cursor: pointer; }
+.stayio-trigger-reveal:hover { color: var(--stayio-navy); }
+
+/* -- the rest of the card ------------------------------------------------- */
+
+.stayio-login-or {
+    position: relative;
+    text-align: center;
+    margin: 20px 0 16px;
+}
+
+.stayio-login-or:before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--stayio-border);
+}
+
+.stayio-login-or span {
+    position: relative;
+    background: #FFFFFF;
+    padding: 0 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--stayio-muted);
+}
+
+.stayio-btn-secondary {
+    background: #F3F5F8 !important;
+    border: 1px solid var(--stayio-border) !important;
+    border-radius: 7px !important;
+}
+
+.stayio-btn-secondary .x-btn-inner,
+.stayio-btn-secondary .x-btn-icon-el {
+    color: var(--stayio-text) !important;
+    font-weight: 600 !important;
+}
+
+.stayio-btn-secondary:hover { background: #E9EDF2 !important; }
+
+.stayio-btn-primary {
+    border-radius: 7px !important;
+}
+
+.stayio-card-help {
     margin-top: 18px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--stayio-muted);
+}
+
+.stayio-card-help a {
+    color: var(--stayio-blue, #2A6FB5);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.stayio-card-help a:hover { text-decoration: underline; }
+
+/* -- vendor attribution --------------------------------------------------- */
+
+.stayio-login-vendor {
+    margin-top: 26px;
     padding-top: 14px;
     border-top: 1px solid var(--stayio-border);
     text-align: center;
@@ -185,9 +461,7 @@
     text-decoration: none;
 }
 
-.stayio-login-vendor .vendor-links a:hover {
-    text-decoration: underline;
-}
+.stayio-login-vendor .vendor-links a:hover { text-decoration: underline; }
 
 .stayio-login-vendor .vendor-links .sep {
     color: var(--stayio-muted);
@@ -195,12 +469,6 @@
     font-weight: 400;
 }
 
-/*
- * The row is wider than the card, so it wraps -- but it must break at the
- * separators, not inside "Version 1.0.0", which otherwise leaves the number
- * stranded on the next line. Anchors do not need this: a URL with no spaces
- * will not break mid-word anyway.
- */
 .stayio-login-vendor .vendor-links .nowrap {
     white-space: nowrap;
 }

@@ -201,14 +201,19 @@ Ext.define('Stayio.view.main.MainController', {
             buttons.push({
                 xtype: 'button',
                 text: module.text,
+                iconCls: module.icon ? 'x-fa ' + module.icon : '',
                 // Stored in a plain property and read directly; the previous
                 // version used btn.getRoute(), which needs a declared config.
                 moduleRoute: module.route,
                 enableToggle: true,
                 toggleGroup: 'stayio-modules',
                 allowDepress: false,
-                height: 52,
-                minWidth: 92,
+                cls: 'stayio-navitem',
+                // Left-aligned with the label beside the glyph, so the column
+                // reads as a list rather than sixteen centred captions.
+                textAlign: 'left',
+                iconAlign: 'left',
+                height: 42,
                 handler: function (button) {
                     me.showModule(button.moduleRoute);
                 }
@@ -217,17 +222,24 @@ Ext.define('Stayio.view.main.MainController', {
 
         if (buttons.length === 0) {
             // A role with no module permissions would otherwise show an empty
-            // header and look broken rather than misconfigured.
+            // sidebar and look broken rather than misconfigured.
             nav.add({
                 xtype: 'component',
-                cls: 'stayio-user',
+                cls: 'stayio-nav-empty',
                 html: 'No modules are available for your role.'
             });
 
             return;
         }
 
-        nav.add(buttons);
+        // A heading above the list, as much to occupy the top of the column as
+        // to label it: without one the first button sits flush against the
+        // header and reads as part of it.
+        nav.add([{
+            xtype: 'component',
+            cls: 'stayio-nav-heading',
+            html: 'Modules'
+        }].concat(buttons));
     },
 
     /**
@@ -413,7 +425,7 @@ Ext.define('Stayio.view.main.MainController', {
                 items: [{
                     xtype: 'component',
                     html: '<div class="stayio-placeholder-icon">'
-                        + '<span class="x-fa fa-screwdriver-wrench"></span></div>'
+                        + '<span class="x-fa fa-tools"></span></div>'
                 }, {
                     xtype: 'component',
                     cls: 'stayio-placeholder-title',

@@ -41,11 +41,11 @@ Ext.define('Stayio.view.itims.SyncMonitor', {
         { xtype: 'datefield', itemId: 'fromDate', emptyText: 'From', width: 120, format: 'd/m/Y' },
         { xtype: 'datefield', itemId: 'toDate',   emptyText: 'To',   width: 120, format: 'd/m/Y' },
         '-',
-        { text: 'Retry Selected', itemId: 'retrySelected', disabled: true, iconCls: 'x-fa fa-repeat' },
+        { text: 'Retry Selected', itemId: 'retrySelected', disabled: true, iconCls: 'x-fa fa-redo' },
         { text: 'Retry All Failed', itemId: 'retryFailed' },
         '->',
         { text: 'View Payload', itemId: 'viewPayload', disabled: true },
-        { text: 'Refresh', itemId: 'refresh', iconCls: 'x-fa fa-refresh' }
+        { text: 'Refresh', itemId: 'refresh', iconCls: 'x-fa fa-sync' }
     ],
 
     bbar: { xtype: 'pagingtoolbar', displayInfo: true },
