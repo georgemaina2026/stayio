@@ -171,6 +171,18 @@ if (!$options['random'] && $options['password'] === null && !$pinOnly) {
     exit(1);
 }
 
+/*
+ * Both together is a contradiction, and silence about it is worse than the
+ * contradiction: --password quietly won, so someone who wrote both got the
+ * literal they typed while believing they had asked for a generated one.
+ */
+if ($options['random'] && $options['password'] !== null) {
+    fwrite(STDERR, '--random and --password are alternatives; give one.' . PHP_EOL);
+    fwrite(STDERR, '  --random           generate a strong password' . PHP_EOL);
+    fwrite(STDERR, '  --password=SECRET  use exactly this one' . PHP_EOL);
+    exit(1);
+}
+
 if (count($targets) > 1 && $options['password'] !== null) {
     // Otherwise every account ends up sharing one password, which is worse
     // than the published seed being replaced.

@@ -307,6 +307,10 @@ RedirectMatch 404 ^/sql/
 # static file: Apache would hand out its contents verbatim, including the
 # MySQL statements it runs.
 RedirectMatch 404 ^/tools/
+# tools/set-password.php writes the generated passwords here and chmods it
+# 0600, so Apache cannot read it and answers 403. That is one permission bit
+# away from publishing a list of passwords, so block the path as well.
+RedirectMatch 404 ^/credentials\.local\.txt$
 RedirectMatch 404 ^/api/(Core|Http|Models|Services|Support|config)/
 RedirectMatch 404 ^/pos/(classes|sql)/
 RedirectMatch 404 ^/pos/api/(config|logs)/
