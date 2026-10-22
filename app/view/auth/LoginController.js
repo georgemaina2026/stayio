@@ -31,19 +31,29 @@ Ext.define('Stayio.view.auth.LoginController', {
         var hero = view.down('#loginHero'),
             wide = width >= view.heroMinWidth;
 
-        if (!hero || hero.isHidden() === !wide) {
+        if (!hero) {
             return;
         }
 
-        hero.setHidden(!wide);
+        // Toggled only on a change, but the width below is reapplied on every
+        // resize: bailing out early once hidden left the card at whatever width
+        // the window happened to be when it crossed the threshold.
+        if (hero.isHidden() !== !wide) {
+            hero.setHidden(!wide);
+        }
 
-        // The card is a fixed width beside a flexed hero. With the hero gone it
-        // has to flex, or it stays 520 wide against the left edge.
+        /*
+         * With the hero gone the card's panel has to span the window, or it
+         * keeps its 520 and sits against the left edge with the rest blank.
+         *
+         * Set as an explicit width rather than a flex: setFlex is a Modern
+         * setter and does nothing in Classic, so the first version of this left
+         * the card pinned left with 360px of empty space beside it.
+         */
         var panel = view.down('#loginPanel');
 
         if (panel) {
-            panel.setWidth(wide ? 520 : null);
-            panel.setFlex(wide ? null : 1);
+            panel.setWidth(wide ? 520 : width);
         }
     },
 

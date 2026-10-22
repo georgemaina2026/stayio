@@ -42,3 +42,8 @@ stayio-*.tar.gz
 # Passwords written by tools/set-password.php. The seed ships accounts
 # nobody can sign in to, so this file is the only record of the real ones.
 credentials.local.txt
+
+# Editor and tool config for whoever is sitting here. launch.json in
+# particular hardcodes an absolute path to this checkout, so it is wrong
+# for everyone else.
+.claude/
