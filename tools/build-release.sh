@@ -265,6 +265,20 @@ cat > "$DIST/.htaccess" <<'HTACCESS'
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
+    # A missing FILE is a 404, not the shell.
+    #
+    # Without this every absent asset answers 200 with the HTML of index.html.
+    # A stylesheet that 404s is obvious in the console; one that returns HTML
+    # with a 200 is silently ignored by the browser and the page just renders
+    # unstyled. That is exactly how a landing page uploaded here with its own
+    # relative asset paths looked like a broken application rather than a
+    # missing file.
+    #
+    # Matched on extension, so client-side routes -- which have none -- still
+    # reach the shell below.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule \.(css|js|map|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|eot|json|txt|xml|pdf|zip)$ - [R=404,L]
+
     # Any other path is a client-side route: serve the shell.
     RewriteRule ^ index.html [L]
 </IfModule>
@@ -292,6 +306,24 @@ cat > "$DIST/.htaccess" <<'HTACCESS'
 </IfModule>
 
 <IfModule mod_headers.c>
+    # Caching via mod_headers as well as mod_expires below.
+    #
+    # mod_expires is not enabled on every cPanel account -- it is off on the
+    # one this ships to, so the 597 KB gzipped bundle was being refetched on
+    # every visit while the mod_expires block sat there doing nothing.
+    # mod_headers is enabled there, so this is the one that actually bites.
+    #
+    # Safe because the build fingerprints these filenames: a new release is a
+    # new URL, so a year-long cache is never stale.
+    <FilesMatch "\.(css|js|woff2?|ttf|eot|svg|png|jpe?g|gif|webp|ico)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    # index.html must never be cached, or a release ships and nobody sees it.
+    <FilesMatch "^index\.html$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
