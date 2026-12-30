@@ -277,7 +277,7 @@ cat > "$DIST/.htaccess" <<'HTACCESS'
     # Matched on extension, so client-side routes -- which have none -- still
     # reach the shell below.
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule \.(css|js|map|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|eot|json|txt|xml|pdf|zip)$ - [R=404,L]
+    RewriteRule \.(css|js|map|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|eot|json|txt|xml|md|html?|pdf|zip|gz|tar|sql|log|bak)$ - [R=404,L]
 
     # Any other path is a client-side route: serve the shell.
     RewriteRule ^ index.html [L]
