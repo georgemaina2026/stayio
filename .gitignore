@@ -47,3 +47,8 @@ credentials.local.txt
 # particular hardcodes an absolute path to this checkout, so it is wrong
 # for everyone else.
 .claude/
+
+# Scratch copies staged for a server restore. The shell belongs in the
+# release, not loose in the repo, where a second copy goes stale and
+# someone restores last month's build.
+_restore/
